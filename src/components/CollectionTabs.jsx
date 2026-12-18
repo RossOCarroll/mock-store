@@ -1,0 +1,57 @@
+import { useState } from 'react'
+import ProductGrid from './ProductGrid.jsx'
+import './CollectionTabs.css'
+
+const PAGE_SIZE = 4
+
+// A tab row (Bestsellers / New In / Outlet) above a product grid with a "Load more" button.
+function CollectionTabs({ collections, products }) {
+  const [activeId, setActiveId] = useState(collections[0].id)
+  const active = collections.find((c) => c.id === activeId)
+
+  return (
+    <section id="shop" className="container section" data-testid="collection-tabs">
+      <div className="tabs" role="tablist" aria-label="Product collections">
+        {collections.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            role="tab"
+            id={`tab-${c.id}`}
+            aria-selected={c.id === activeId}
+            aria-controls="collection-panel"
+            className={`tabs__tab${c.id === activeId ? ' tabs__tab--active' : ''}`}
+            onClick={() => setActiveId(c.id)}
+            data-testid={`tab-${c.id}`}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+
+      <div id="collection-panel" role="tabpanel" aria-labelledby={`tab-${activeId}`}>
+        {/* Keyed by tab so "Load more" resets when switching tabs. */}
+        <PagedProducts key={activeId} products={active.select(products)} />
+      </div>
+    </section>
+  )
+}
+
+function PagedProducts({ products }) {
+  const [visible, setVisible] = useState(PAGE_SIZE)
+
+  return (
+    <>
+      <ProductGrid products={products.slice(0, visible)} />
+      {visible < products.length && (
+        <div className="tabs__more">
+          <button type="button" className="button" onClick={() => setVisible((v) => v + PAGE_SIZE)} data-testid="load-more">
+            Load more
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+
+export default CollectionTabs

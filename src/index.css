@@ -5,17 +5,130 @@
 }
 
 :root {
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'DM Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Cormorant Garamond', 'Iowan Old Style', Palatino, Georgia, serif;
+
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-alt: #f5f2ee;
+  --text: #1c1917;
+  --muted: #78716c;
+  --border: #e7e2dc;
+  --accent: #c2522a;
+  --accent-contrast: #ffffff;
+
+  --announcement-height: 40px;
+
+  font-family: var(--font-sans);
   line-height: 1.5;
   color-scheme: light dark;
   -webkit-font-smoothing: antialiased;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141210;
+    --surface: #1c1a17;
+    --surface-alt: #221f1b;
+    --text: #f5f1eb;
+    --muted: #a8a29e;
+    --border: #34302b;
+    --accent: #e0703f;
+    --accent-contrast: #141210;
+  }
+}
+
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--text);
 }
 
 img {
   max-width: 100%;
   display: block;
+}
+
+.container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 3vw, 2.5rem);
+}
+
+.section {
+  padding-block: clamp(3rem, 8vw, 6rem);
+}
+
+/* Pill buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 12rem;
+  padding: 0.95rem 2.25rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.button:hover {
+  background: transparent;
+  color: var(--accent);
+}
+
+.button--outline {
+  background: transparent;
+  color: var(--accent);
+}
+
+.button--outline:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.button--light {
+  border-color: #fff;
+  background: #fff;
+  color: #1c1917;
+}
+
+.button--light:hover {
+  background: transparent;
+  color: #fff;
+}
+
+.button--ghost-light {
+  border-color: #fff;
+  background: transparent;
+  color: #fff;
+}
+
+.button--ghost-light:hover {
+  background: #fff;
+  color: #1c1917;
+}
+
+.button:disabled {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

@@ -1,0 +1,41 @@
+.announcement {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--announcement-height);
+  padding: 0 clamp(0.5rem, 3vw, 2.5rem);
+  background: #000;
+  color: #fff;
+}
+
+.announcement__text {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-align: center;
+  animation: announcement-in 0.4s ease;
+}
+
+.announcement__arrow {
+  display: grid;
+  place-items: center;
+  padding: 0.25rem;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+@keyframes announcement-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement__text {
+    animation: none;
+  }
+}

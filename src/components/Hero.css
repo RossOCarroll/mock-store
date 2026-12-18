@@ -1,0 +1,153 @@
+.hero {
+  position: relative;
+  height: calc(100svh - var(--announcement-height));
+  min-height: 560px;
+  max-height: 1000px;
+  overflow: hidden;
+  background: #1c1917;
+  color: #fff;
+}
+
+.hero__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.hero__image--active {
+  opacity: 1;
+}
+
+/* Darkens the top (for the header) and the bottom (for the text). */
+.hero__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2.5rem;
+  padding: 0 1.5rem 2.5rem;
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent 30%),
+    linear-gradient(to top, rgb(0 0 0 / 0.6), transparent 55%);
+  text-align: center;
+}
+
+.hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  animation: hero-in 0.8s ease;
+}
+
+/* Corner-aligned slides: the text block moves to one side so it sits on empty space. */
+.hero__content--left,
+.hero__content--right {
+  align-self: stretch;
+  padding-inline: clamp(0rem, 4vw, 3rem);
+}
+
+.hero__content--left {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.hero__content--right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.hero__content--left .hero__title,
+.hero__content--right .hero__title {
+  max-width: 12ch;
+}
+
+/* On narrow screens every slide falls back to centered text. */
+@media (max-width: 800px) {
+  .hero__content--left,
+  .hero__content--right {
+    align-items: center;
+    text-align: center;
+  }
+}
+
+.hero__title {
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.hero__text {
+  margin: 0 0 1rem;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 2rem;
+}
+
+.hero__controls {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.hero__arrow {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.hero__arrow:first-child:hover {
+  transform: translateX(-4px);
+}
+
+.hero__arrow:last-child:hover {
+  transform: translateX(4px);
+}
+
+.hero__counter {
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__image {
+    transition: none;
+  }
+
+  .hero__content {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero__actions .button {
+    min-width: 0;
+    width: 100%;
+  }
+}

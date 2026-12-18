@@ -1,0 +1,33 @@
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1rem, 6vw, 5rem);
+  margin-bottom: clamp(2rem, 5vw, 4rem);
+}
+
+.tabs__tab {
+  padding: 0.5rem clamp(0.5rem, 3vw, 2.5rem) 1rem;
+  border: none;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tabs__tab:hover {
+  color: var(--text);
+}
+
+.tabs__tab--active {
+  border-bottom-color: var(--text);
+  color: var(--text);
+}
+
+.tabs__more {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
