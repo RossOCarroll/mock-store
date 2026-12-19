@@ -182,3 +182,5 @@ export const products = [
 export function isOnSale(product) {
   return product.compareAtPrice != null && product.compareAtPrice > product.price
 }
+
+export const productsById = new Map(products.map((product) => [product.id, product]))

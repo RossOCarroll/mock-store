@@ -1,0 +1,21 @@
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.price__current {
+  font-weight: 500;
+}
+
+.price__was {
+  color: var(--muted);
+}
+
+.price--large {
+  font-size: 1.25rem;
+}

@@ -53,6 +53,47 @@ export function BagIcon() {
   )
 }
 
+export function CloseIcon({ size = 22 }) {
+  return (
+    <Icon size={size}>
+      <path d="M5 5l14 14M19 5 5 19" />
+    </Icon>
+  )
+}
+
+export function TrashIcon() {
+  return (
+    <Icon>
+      <path d="M4 6.5h16M9.5 6.5V4h5v2.5M6 6.5l1 14h10l1-14M10 10.5v6.5M14 10.5v6.5" />
+    </Icon>
+  )
+}
+
+export function EyeIcon() {
+  return (
+    <Icon>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </Icon>
+  )
+}
+
+export function PlusIcon({ size = 18 }) {
+  return (
+    <Icon size={size}>
+      <path d="M12 5v14M5 12h14" />
+    </Icon>
+  )
+}
+
+export function MinusIcon({ size = 18 }) {
+  return (
+    <Icon size={size}>
+      <path d="M5 12h14" />
+    </Icon>
+  )
+}
+
 export function ChevronLeftIcon({ size = 18 }) {
   return (
     <Icon size={size}>

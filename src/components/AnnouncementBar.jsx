@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { FREE_SHIPPING_THRESHOLD } from '../data/store.js'
+import { formatPrice } from '../utils/formatPrice.js'
 import { ChevronLeftIcon, ChevronRightIcon } from './Icons.jsx'
 import './AnnouncementBar.css'
 
 const MESSAGES = [
-  'Free shipping on orders over $150',
+  `Free shipping on orders over ${formatPrice(FREE_SHIPPING_THRESHOLD).replace('.00', '')}`,
   'New season linens have landed',
   'Free returns within 30 days',
 ]

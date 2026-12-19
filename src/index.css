@@ -124,6 +124,39 @@ img {
   cursor: not-allowed;
 }
 
+/* Circular icon buttons (close, quick view, quick add) */
+.round-button {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.round-button:hover {
+  transform: scale(1.06);
+}
+
+.round-button--dark {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.round-button--light {
+  background: #fff;
+  color: #1c1917;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
+}
+
+.round-button--accent {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

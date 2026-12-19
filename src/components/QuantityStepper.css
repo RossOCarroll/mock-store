@@ -1,0 +1,33 @@
+.quantity {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 8.5rem;
+  height: 2.75rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--text);
+  border-radius: 999px;
+}
+
+.quantity__button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.quantity__button:disabled {
+  color: var(--border);
+  cursor: not-allowed;
+}
+
+.quantity__value {
+  min-width: 1.5rem;
+  font-size: 0.9rem;
+  text-align: center;
+}

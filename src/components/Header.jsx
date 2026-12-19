@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useCart } from '../hooks/useCart.js'
 import { AccountIcon, BagIcon, MenuIcon, SearchIcon } from './Icons.jsx'
 import './Header.css'
 
@@ -11,6 +12,7 @@ const SOLID_AFTER_PX = 40
 
 function Header() {
   const [isSolid, setIsSolid] = useState(() => window.scrollY > SOLID_AFTER_PX)
+  const { count, openCart } = useCart()
 
   useEffect(() => {
     const onScroll = () => setIsSolid(window.scrollY > SOLID_AFTER_PX)
@@ -45,9 +47,19 @@ function Header() {
           <button type="button" className="header__icon header__icon--hide-mobile" aria-label="Account" data-testid="header-account">
             <AccountIcon />
           </button>
-          <button type="button" className="header__icon header__bag" aria-label="Bag, 0 items" data-testid="header-cart">
+          <button
+            type="button"
+            className="header__icon header__bag"
+            onClick={openCart}
+            aria-label={`Bag, ${count} ${count === 1 ? 'item' : 'items'}`}
+            data-testid="header-cart"
+          >
             <BagIcon />
-            <span className="header__bag-count">0</span>
+            {count > 0 && (
+              <span className="header__bag-count" data-testid="header-cart-count">
+                {count}
+              </span>
+            )}
           </button>
         </div>
       </div>

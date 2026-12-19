@@ -1,0 +1,129 @@
+.quick-view {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.quick-view__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.45);
+  animation: quick-view-fade 0.25s ease;
+}
+
+.quick-view__panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(960px, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.2);
+  animation: quick-view-in 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.quick-view__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+}
+
+.quick-view__media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 420px;
+  background: var(--surface-alt);
+  font-size: clamp(6rem, 14vw, 10rem);
+}
+
+.quick-view__info {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.quick-view__category {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.quick-view__name {
+  margin: 0;
+  padding-right: 3rem;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.quick-view__description {
+  margin: 0.5rem 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.quick-view__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.quick-view__label {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.quick-view__label span {
+  color: var(--muted);
+  font-weight: 400;
+  text-transform: none;
+}
+
+.quick-view__add {
+  width: 100%;
+  margin-top: auto;
+}
+
+@keyframes quick-view-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes quick-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+@media (max-width: 720px) {
+  .quick-view__panel {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-view__media {
+    min-height: 280px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-view__backdrop,
+  .quick-view__panel {
+    animation: none;
+  }
+}
