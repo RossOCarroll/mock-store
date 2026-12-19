@@ -14,7 +14,7 @@ export function useDialog({ isOpen, onClose, panelRef, initialFocusRef }) {
     const previouslyFocused = document.activeElement
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    ;(initialFocusRef?.current ?? panelRef.current)?.focus()
+    ;(initialFocusRef?.current ?? panelRef.current)?.focus({ preventScroll: true })
 
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -40,7 +40,8 @@ export function useDialog({ isOpen, onClose, panelRef, initialFocusRef }) {
     return () => {
       document.removeEventListener('keydown', onKeyDown)
       document.body.style.overflow = previousOverflow
-      previouslyFocused?.focus?.()
+      // preventScroll: closing via an in-page link (e.g. #shop) shouldn't jump back to the opener.
+      previouslyFocused?.focus?.({ preventScroll: true })
     }
   }, [isOpen, onClose, panelRef, initialFocusRef])
 }

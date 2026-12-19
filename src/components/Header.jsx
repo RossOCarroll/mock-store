@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useCart } from '../hooks/useCart.js'
 import { AccountIcon, BagIcon, MenuIcon, SearchIcon } from './Icons.jsx'
+import MenuDrawer from './MenuDrawer.jsx'
 import './Header.css'
 
 const PRIMARY_LINKS = ['Shop', 'About', 'Journal']
@@ -12,7 +13,11 @@ const SOLID_AFTER_PX = 40
 
 function Header() {
   const [isSolid, setIsSolid] = useState(() => window.scrollY > SOLID_AFTER_PX)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const { count, openCart } = useCart()
+
+  const openMenu = () => setIsMenuOpen(true)
+  const closeMenu = useCallback(() => setIsMenuOpen(false), [])
 
   useEffect(() => {
     const onScroll = () => setIsSolid(window.scrollY > SOLID_AFTER_PX)
@@ -24,7 +29,14 @@ function Header() {
     <header className={`header${isSolid ? ' header--solid' : ''}`} data-testid="site-header">
       <div className="header__bar">
         <div className="header__left">
-          <button type="button" className="header__icon" aria-label="Open menu" data-testid="header-menu">
+          <button
+            type="button"
+            className="header__icon"
+            onClick={openMenu}
+            aria-label="Open menu"
+            aria-expanded={isMenuOpen}
+            data-testid="header-menu"
+          >
             <MenuIcon />
           </button>
           <nav className="header__primary" aria-label="Primary">
@@ -41,7 +53,7 @@ function Header() {
         </a>
 
         <div className="header__right">
-          <button type="button" className="header__icon" aria-label="Search" data-testid="header-search">
+          <button type="button" className="header__icon" onClick={openMenu} aria-label="Search" data-testid="header-search">
             <SearchIcon />
           </button>
           <button type="button" className="header__icon header__icon--hide-mobile" aria-label="Account" data-testid="header-account">
@@ -71,6 +83,8 @@ function Header() {
           </a>
         ))}
       </nav>
+
+      <MenuDrawer isOpen={isMenuOpen} onClose={closeMenu} />
     </header>
   )
 }

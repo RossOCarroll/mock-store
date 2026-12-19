@@ -94,6 +94,34 @@ export function MinusIcon({ size = 18 }) {
   )
 }
 
+export function InstagramIcon() {
+  return (
+    <Icon size={24}>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.25" cy="6.75" r="0.6" fill="currentColor" />
+    </Icon>
+  )
+}
+
+export function PinterestIcon() {
+  return (
+    <Icon size={24}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M10.5 20.5 12.2 13m-.7-2.2c0-1.6 1-2.8 2.4-2.8 1.2 0 1.8.9 1.8 2 0 1.7-1 4-2.6 4-.9 0-1.5-.7-1.3-1.6" />
+    </Icon>
+  )
+}
+
+export function TikTokIcon() {
+  return (
+    <Icon size={24}>
+      <path d="M14 3.5v11a3.5 3.5 0 1 1-3.5-3.5" />
+      <path d="M14 3.5c.5 2.6 2.2 4.2 5 4.5" />
+    </Icon>
+  )
+}
+
 export function ChevronLeftIcon({ size = 18 }) {
   return (
     <Icon size={size}>
