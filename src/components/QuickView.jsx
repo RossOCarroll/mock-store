@@ -5,6 +5,7 @@ import { useCart } from '../hooks/useCart.js'
 import { useDialog } from '../hooks/useDialog.js'
 import { CloseIcon } from './Icons.jsx'
 import ProductBadges from './ProductBadges.jsx'
+import ProductImage from './ProductImage.jsx'
 import ProductPrice from './ProductPrice.jsx'
 import QuantityStepper from './QuantityStepper.jsx'
 import Swatches from './Swatches.jsx'
@@ -12,7 +13,7 @@ import './QuickView.css'
 
 // Product details in a modal, opened from a card's eye button. Mounted only while open.
 function QuickView({ product, initialColorIndex = 0, onClose }) {
-  const { id, name, category, description, emoji, colors, inStock } = product
+  const { id, name, category, description, colors, inStock } = product
   const [colorIndex, setColorIndex] = useState(initialColorIndex)
   const [quantity, setQuantity] = useState(1)
   const { addItem } = useCart()
@@ -48,8 +49,8 @@ function QuickView({ product, initialColorIndex = 0, onClose }) {
         </button>
 
         <div className="quick-view__media">
+          <ProductImage product={product} alt={name} loading="eager" />
           <ProductBadges product={product} />
-          <span aria-hidden="true">{emoji}</span>
         </div>
 
         <div className="quick-view__info">

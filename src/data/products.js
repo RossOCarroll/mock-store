@@ -1,6 +1,7 @@
 // Mock catalog of womenswear. Prices are in cents to avoid floating-point rounding errors.
 // `compareAtPrice` (optional) is the original price, so its presence means the item is on sale.
-// `emoji` stands in for a product image until real assets exist.
+// `image` is a square photo in public/images/products/ showing the first color; `emoji` is the
+// fallback for products without one.
 export const products = [
   {
     id: 'p001',
@@ -9,6 +10,7 @@ export const products = [
     category: 'Dresses',
     description: 'A flowing midi wrap dress in a lightweight floral print with a tie waist.',
     emoji: '👗',
+    image: '/images/products/floral-wrap-dress.jpg',
     colors: [
       { name: 'Blush', hex: '#e8b4b8' },
       { name: 'Sage', hex: '#a3b18a' },
@@ -24,6 +26,7 @@ export const products = [
     category: 'Dresses',
     description: 'A bias-cut satin slip dress with adjustable straps, for evenings out.',
     emoji: '👗',
+    image: '/images/products/satin-slip-dress.jpg',
     colors: [
       { name: 'Champagne', hex: '#e6d3b3' },
       { name: 'Black', hex: '#1c1917' },
@@ -40,6 +43,7 @@ export const products = [
     category: 'Tops',
     description: 'A relaxed-fit shirt in breathable linen, worn tucked or loose.',
     emoji: '👚',
+    image: '/images/products/linen-button-up-shirt.jpg',
     colors: [
       { name: 'Ivory', hex: '#f3ede2' },
       { name: 'Sky', hex: '#b9cfe0' },
@@ -56,6 +60,7 @@ export const products = [
     category: 'Tops',
     description: 'A fitted rib-knit top with a square neckline in soft stretch cotton.',
     emoji: '👚',
+    image: '/images/products/ribbed-knit-top.jpg',
     colors: [
       { name: 'Oat', hex: '#d8c8b0' },
       { name: 'Black', hex: '#1c1917' },
@@ -71,6 +76,7 @@ export const products = [
     category: 'Bottoms',
     description: 'Wide-leg jeans with a high waist, in rigid vintage-wash denim.',
     emoji: '👖',
+    image: '/images/products/wide-leg-jeans.jpg',
     colors: [
       { name: 'Light Wash', hex: '#9fb6cd' },
       { name: 'Indigo', hex: '#3b4a6b' },
@@ -86,6 +92,7 @@ export const products = [
     category: 'Bottoms',
     description: 'A sunray-pleated midi skirt with an elasticated waist, made to move.',
     emoji: '👗',
+    image: '/images/products/pleated-midi-skirt.jpg',
     colors: [{ name: 'Olive', hex: '#7d7f4f' }],
     rating: 4.3,
     isNew: false,
@@ -98,6 +105,7 @@ export const products = [
     category: 'Outerwear',
     description: 'A classic double-breasted trench in a warm wool blend, with a belted waist.',
     emoji: '🧥',
+    image: '/images/products/wool-blend-trench-coat.jpg',
     colors: [
       { name: 'Camel', hex: '#b08655' },
       { name: 'Stone', hex: '#a8a29e' },
@@ -114,6 +122,7 @@ export const products = [
     category: 'Outerwear',
     description: 'A boxy cropped denim jacket that layers over dresses and knits.',
     emoji: '🧥',
+    image: '/images/products/cropped-denim-jacket.jpg',
     colors: [{ name: 'Mid Wash', hex: '#6f8fb0' }],
     rating: 4.1,
     isNew: false,
@@ -126,6 +135,7 @@ export const products = [
     category: 'Shoes',
     description: 'Strappy sandals on a comfortable 7cm block heel.',
     emoji: '👠',
+    image: '/images/products/strappy-block-heels.jpg',
     colors: [
       { name: 'Tan', hex: '#c19a6b' },
       { name: 'Black', hex: '#1c1917' },
@@ -141,6 +151,7 @@ export const products = [
     category: 'Shoes',
     description: 'Soft leather ballet flats with a cushioned insole for all-day wear.',
     emoji: '🥿',
+    image: '/images/products/leather-ballet-flats.jpg',
     colors: [{ name: 'Cream', hex: '#f1e9da' }],
     rating: 4.6,
     isNew: false,
@@ -153,6 +164,7 @@ export const products = [
     category: 'Accessories',
     description: 'A roomy tote in pebbled leather with an inner zip pocket that fits a laptop.',
     emoji: '👜',
+    image: '/images/products/leather-tote-bag.jpg',
     colors: [
       { name: 'Cognac', hex: '#8b4a2b' },
       { name: 'Black', hex: '#1c1917' },
@@ -169,6 +181,7 @@ export const products = [
     category: 'Accessories',
     description: 'A printed square of 100% silk, to wear at the neck, in your hair or on a bag.',
     emoji: '🧣',
+    image: '/images/products/silk-neck-scarf.jpg',
     colors: [
       { name: 'Terracotta', hex: '#c2522a' },
       { name: 'Navy', hex: '#2a3a5c' },

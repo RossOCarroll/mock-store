@@ -6,6 +6,7 @@ import { useCart } from '../hooks/useCart.js'
 import { useDialog } from '../hooks/useDialog.js'
 import { formatPrice } from '../utils/formatPrice.js'
 import { CloseIcon, PlusIcon, TrashIcon } from './Icons.jsx'
+import ProductImage from './ProductImage.jsx'
 import QuantityStepper from './QuantityStepper.jsx'
 import './CartDrawer.css'
 
@@ -137,7 +138,7 @@ function CartLine({ line }) {
   return (
     <li className="cart-line" data-testid={`cart-line-${key}`}>
       <div className="cart-line__media" aria-hidden="true">
-        {product.emoji}
+        <ProductImage product={product} />
       </div>
 
       <div className="cart-line__info">

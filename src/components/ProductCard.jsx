@@ -2,13 +2,14 @@ import { useCallback, useState } from 'react'
 import { useCart } from '../hooks/useCart.js'
 import { BagIcon, EyeIcon } from './Icons.jsx'
 import ProductBadges from './ProductBadges.jsx'
+import ProductImage from './ProductImage.jsx'
 import ProductPrice from './ProductPrice.jsx'
 import QuickView from './QuickView.jsx'
 import Swatches from './Swatches.jsx'
 import './ProductCard.css'
 
 function ProductCard({ product }) {
-  const { id, name, emoji, colors, inStock } = product
+  const { id, name, colors, inStock } = product
   const [colorIndex, setColorIndex] = useState(0)
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)
   const { addItem } = useCart()
@@ -19,10 +20,8 @@ function ProductCard({ product }) {
   return (
     <article className="product-card" data-testid={`product-card-${id}`}>
       <div className="product-card__media">
+        <ProductImage product={product} alt={name} />
         <ProductBadges product={product} />
-        <span className="product-card__emoji" aria-hidden="true">
-          {emoji}
-        </span>
 
         <div className="product-card__actions">
           <button

@@ -111,6 +111,8 @@
 }
 
 .menu-category__thumb {
+  position: relative;
+  overflow: hidden;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -225,6 +227,8 @@
 }
 
 .search-result__thumb {
+  position: relative;
+  overflow: hidden;
   display: grid;
   place-items: center;
   flex-shrink: 0;

@@ -131,6 +131,8 @@
 }
 
 .cart-line__media {
+  position: relative;
+  overflow: hidden;
   display: grid;
   place-items: center;
   align-self: start;

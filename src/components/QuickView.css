@@ -39,6 +39,7 @@
   display: grid;
   place-items: center;
   min-height: 420px;
+  overflow: hidden;
   background: var(--surface-alt);
   font-size: clamp(6rem, 14vw, 10rem);
 }

@@ -5,6 +5,7 @@ import { products } from '../data/products.js'
 import { useDialog } from '../hooks/useDialog.js'
 import { searchProducts } from '../utils/searchProducts.js'
 import { ChevronRightIcon, CloseIcon, InstagramIcon, PinterestIcon, SearchIcon, TikTokIcon } from './Icons.jsx'
+import ProductImage from './ProductImage.jsx'
 import ProductPrice from './ProductPrice.jsx'
 import QuickView from './QuickView.jsx'
 import './MenuDrawer.css'
@@ -91,7 +92,7 @@ function MenuDrawer({ isOpen, onClose }) {
                         data-testid={`search-result-${product.id}`}
                       >
                         <span className="search-result__thumb" aria-hidden="true">
-                          {product.emoji}
+                          <ProductImage product={product} />
                         </span>
                         <span className="search-result__text">
                           <span className="search-result__name">{product.name}</span>
@@ -114,7 +115,7 @@ function MenuDrawer({ isOpen, onClose }) {
                         onClick={onClose}
                       >
                         <span className="menu-category__thumb" aria-hidden="true">
-                          {category.thumb}
+                          <ProductImage product={category.thumb} />
                         </span>
                         <span className="menu-category__label">{category.label}</span>
                         <span className="menu-category__count">{category.count}</span>
