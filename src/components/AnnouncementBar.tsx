@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { FREE_SHIPPING_THRESHOLD } from '../data/store.js'
-import { formatPrice } from '../utils/formatPrice.js'
-import { ChevronLeftIcon, ChevronRightIcon } from './Icons.jsx'
+import { FREE_SHIPPING_THRESHOLD } from '../data/store.ts'
+import { formatPrice } from '../utils/formatPrice.ts'
+import { ChevronLeftIcon, ChevronRightIcon } from './Icons.tsx'
 import './AnnouncementBar.css'
 
 const MESSAGES = [
@@ -15,7 +15,7 @@ const ROTATE_MS = 5000
 function AnnouncementBar() {
   const [index, setIndex] = useState(0)
 
-  const step = (delta) => setIndex((i) => (i + delta + MESSAGES.length) % MESSAGES.length)
+  const step = (delta: number) => setIndex((i) => (i + delta + MESSAGES.length) % MESSAGES.length)
 
   // `index` is a dependency so the timer restarts after a manual click.
   useEffect(() => {

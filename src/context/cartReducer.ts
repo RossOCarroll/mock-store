@@ -1,21 +1,22 @@
 // Pure cart state logic, kept separate from React so it is easy to test.
 // A cart line is one product in one color: { key, productId, color, quantity }.
 // Product details (name, price, ...) are looked up from the catalog, not stored here.
+import type { CartAction, CartState } from '../types.ts'
 
 export const MAX_QUANTITY = 10
 export const MAX_NOTE_LENGTH = 500
 
-export const initialCartState = { items: [], discountCode: null, note: '', isOpen: false }
+export const initialCartState: CartState = { items: [], discountCode: null, note: '', isOpen: false }
 
-export function lineKey(productId, color) {
+export function lineKey(productId: string, color: string): string {
   return `${productId}:${color}`
 }
 
-function clampQuantity(quantity) {
+function clampQuantity(quantity: number): number {
   return Math.min(MAX_QUANTITY, Math.max(0, Math.floor(quantity)))
 }
 
-export function cartReducer(state, action) {
+export function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case 'add': {
       const { productId, color, quantity = 1 } = action

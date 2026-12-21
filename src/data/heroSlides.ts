@@ -2,7 +2,9 @@
 // `objectPosition` keeps the subject in frame when the screen crops the photo (e.g. on phones).
 // `align` places the text block: 'center' (bottom middle), 'left' or 'right' (bottom corner),
 // so it can sit on empty space instead of over the subject.
-export const heroSlides = [
+import type { HeroSlide } from '../types.ts'
+
+export const heroSlides: HeroSlide[] = [
   {
     id: 'summer-edit',
     image: '/images/hero-wheat-field.jpg',

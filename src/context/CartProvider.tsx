@@ -1,28 +1,36 @@
-import { useEffect, useMemo, useReducer } from 'react'
-import { findDiscount, getDiscountAmount, normalizeCode } from '../data/discounts.js'
-import { productsById } from '../data/products.js'
-import { CartContext } from './cartContext.js'
-import { cartReducer, initialCartState, MAX_NOTE_LENGTH } from './cartReducer.js'
+import { useEffect, useMemo, useReducer, type ReactNode } from 'react'
+import { findDiscount, getDiscountAmount, normalizeCode } from '../data/discounts.ts'
+import { productsById } from '../data/products.ts'
+import type { CartActions, CartContextValue, CartItem, CartLine, CartState } from '../types.ts'
+import { CartContext } from './cartContext.ts'
+import { cartReducer, initialCartState, MAX_NOTE_LENGTH } from './cartReducer.ts'
 
 const STORAGE_KEY = 'mock-store-cart'
 
-function isValidItem(item) {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+// localStorage is untrusted input: keep only well-formed items for products that can still be bought.
+function isValidItem(item: unknown): item is CartItem {
   return (
-    item &&
+    isRecord(item) &&
     typeof item.key === 'string' &&
-    productsById.get(item.productId)?.inStock &&
+    typeof item.productId === 'string' &&
+    typeof item.color === 'string' &&
+    Boolean(productsById.get(item.productId)?.inStock) &&
     Number.isInteger(item.quantity) &&
-    item.quantity > 0
+    (item.quantity as number) > 0
   )
 }
 
 // Restores the saved cart, dropping anything malformed or no longer purchasable.
 // Accepts the older format too (a bare array of items).
-function loadInitialState() {
+function loadInitialState(): CartState {
   try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
+    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
     if (!parsed) return initialCartState
-    const saved = Array.isArray(parsed) ? { items: parsed } : parsed
+    const saved: Record<string, unknown> = Array.isArray(parsed) ? { items: parsed } : isRecord(parsed) ? parsed : {}
     return {
       ...initialCartState,
       items: Array.isArray(saved.items) ? saved.items.filter(isValidItem) : [],
@@ -34,7 +42,7 @@ function loadInitialState() {
   }
 }
 
-function CartProvider({ children }) {
+function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, undefined, loadInitialState)
   const { items, discountCode, note, isOpen } = state
 
@@ -46,7 +54,7 @@ function CartProvider({ children }) {
     }
   }, [items, discountCode, note])
 
-  const actions = useMemo(
+  const actions = useMemo<CartActions>(
     () => ({
       addItem: (productId, color, quantity = 1) => dispatch({ type: 'add', productId, color, quantity }),
       setQuantity: (key, quantity) => dispatch({ type: 'setQuantity', key, quantity }),
@@ -68,8 +76,12 @@ function CartProvider({ children }) {
     [],
   )
 
-  const value = useMemo(() => {
-    const lines = items.map((item) => ({ ...item, product: productsById.get(item.productId) }))
+  const value = useMemo<CartContextValue>(() => {
+    // Items whose product has left the catalog are skipped rather than crashing the drawer.
+    const lines = items.flatMap((item): CartLine[] => {
+      const product = productsById.get(item.productId)
+      return product ? [{ ...item, product }] : []
+    })
     const bagTotal = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0)
     const discountInfo = discountCode ? findDiscount(discountCode) : null
     const discountAmount = getDiscountAmount(discountInfo, bagTotal)
@@ -81,13 +93,16 @@ function CartProvider({ children }) {
       isOpen,
       count: lines.reduce((sum, line) => sum + line.quantity, 0),
       bagTotal,
-      discount: discountInfo && {
-        code: discountCode,
-        description: discountInfo.description,
-        amount: discountAmount,
-        // Set when the code is applied but its minimum spend isn't met yet.
-        shortfall: discountInfo.minSubtotal ? Math.max(0, discountInfo.minSubtotal - bagTotal) : 0,
-      },
+      discount:
+        discountCode && discountInfo
+          ? {
+              code: discountCode,
+              description: discountInfo.description,
+              amount: discountAmount,
+              // Set when the code is applied but its minimum spend isn't met yet.
+              shortfall: discountInfo.minSubtotal ? Math.max(0, discountInfo.minSubtotal - bagTotal) : 0,
+            }
+          : null,
       subtotal: bagTotal - discountAmount,
     }
   }, [items, discountCode, note, isOpen, actions])

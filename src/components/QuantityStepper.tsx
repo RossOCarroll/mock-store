@@ -1,7 +1,17 @@
-import { MinusIcon, PlusIcon } from './Icons.jsx'
+import { MinusIcon, PlusIcon } from './Icons.tsx'
 import './QuantityStepper.css'
 
-function QuantityStepper({ value, onChange, min = 1, max, label, testId }) {
+interface QuantityStepperProps {
+  value: number
+  onChange: (value: number) => void
+  min?: number
+  max: number
+  /** Accessible name for the group, e.g. "Quantity of Linen Shirt". */
+  label: string
+  testId?: string
+}
+
+function QuantityStepper({ value, onChange, min = 1, max, label, testId }: QuantityStepperProps) {
   return (
     <div className="quantity" role="group" aria-label={label}>
       <button

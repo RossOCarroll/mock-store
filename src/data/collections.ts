@@ -1,7 +1,8 @@
-import { isOnSale } from './products.js'
+import type { Collection } from '../types.ts'
+import { isOnSale } from './products.ts'
 
 // Tabs in the homepage product section. Each one picks its products from the catalog.
-export const collections = [
+export const collections: Collection[] = [
   {
     id: 'bestsellers',
     label: 'Bestsellers',

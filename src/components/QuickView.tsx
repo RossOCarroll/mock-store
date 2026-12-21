@@ -1,24 +1,32 @@
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { MAX_QUANTITY } from '../context/cartReducer.js'
-import { useCart } from '../hooks/useCart.js'
-import { useDialog } from '../hooks/useDialog.js'
-import { CloseIcon } from './Icons.jsx'
-import ProductBadges from './ProductBadges.jsx'
-import ProductImage from './ProductImage.jsx'
-import ProductPrice from './ProductPrice.jsx'
-import QuantityStepper from './QuantityStepper.jsx'
-import Swatches from './Swatches.jsx'
+import { MAX_QUANTITY } from '../context/cartReducer.ts'
+import { useCart } from '../hooks/useCart.ts'
+import { useDialog } from '../hooks/useDialog.ts'
+import type { Product } from '../types.ts'
+import { CloseIcon } from './Icons.tsx'
+import ProductBadges from './ProductBadges.tsx'
+import ProductImage from './ProductImage.tsx'
+import ProductPrice from './ProductPrice.tsx'
+import QuantityStepper from './QuantityStepper.tsx'
+import Swatches from './Swatches.tsx'
 import './QuickView.css'
 
 // Product details in a modal, opened from a card's eye button. Mounted only while open.
-function QuickView({ product, initialColorIndex = 0, onClose }) {
+interface QuickViewProps {
+  product: Product
+  initialColorIndex?: number
+  /** Must be stable (see useDialog). */
+  onClose: () => void
+}
+
+function QuickView({ product, initialColorIndex = 0, onClose }: QuickViewProps) {
   const { id, name, category, description, colors, inStock } = product
   const [colorIndex, setColorIndex] = useState(initialColorIndex)
   const [quantity, setQuantity] = useState(1)
   const { addItem } = useCart()
-  const panelRef = useRef(null)
-  const closeButtonRef = useRef(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
 
   useDialog({ isOpen: true, onClose, panelRef, initialFocusRef: closeButtonRef })
 

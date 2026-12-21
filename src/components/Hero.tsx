@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeftIcon, ArrowRightIcon } from './Icons.jsx'
+import type { HeroSlide } from '../types.ts'
+import { ArrowLeftIcon, ArrowRightIcon } from './Icons.tsx'
 import './Hero.css'
 
 const ROTATE_MS = 7000
 
-function Hero({ slides }) {
+function Hero({ slides }: { slides: HeroSlide[] }) {
   const [index, setIndex] = useState(0)
   const count = slides.length
   const slide = slides[index]
 
-  const step = (delta) => setIndex((i) => (i + delta + count) % count)
+  const step = (delta: number) => setIndex((i) => (i + delta + count) % count)
 
   // `index` is a dependency so the timer restarts after a manual click.
   useEffect(() => {
@@ -35,7 +36,7 @@ function Hero({ slides }) {
       ))}
 
       <div className="hero__overlay">
-        <div className={`hero__content hero__content--${slide.align ?? 'center'}`} key={slide.id}>
+        <div className={`hero__content hero__content--${slide.align}`} key={slide.id}>
           <h1 className="hero__title">{slide.title}</h1>
           <p className="hero__text">{slide.text}</p>
           <div className="hero__actions">

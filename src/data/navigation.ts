@@ -1,9 +1,10 @@
-import { isOnSale, products } from './products.js'
+import type { MenuCategory } from '../types.ts'
+import { isOnSale, products } from './products.ts'
 
 // Menu drawer categories. `thumb` is the product whose photo represents the category.
 const catalogCategories = [...new Set(products.map((p) => p.category))]
 
-export const menuCategories = [
+export const menuCategories: MenuCategory[] = [
   { label: 'New In', thumb: products.find((p) => p.isNew), count: products.filter((p) => p.isNew).length },
   ...catalogCategories.map((category) => ({
     label: category,
@@ -13,7 +14,7 @@ export const menuCategories = [
   { label: 'Sale', thumb: products.find(isOnSale), count: products.filter(isOnSale).length, highlight: true },
 ]
 
-export const infoLinks = [
+export const infoLinks: string[][] = [
   ['About', 'Journal', 'FAQ', 'Contact'],
   ['Shipping & Returns', 'Size Guide', 'Sustainability', 'Gift Cards'],
 ]

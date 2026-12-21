@@ -1,7 +1,8 @@
-import ProductCard from './ProductCard.jsx'
+import type { Product } from '../types.ts'
+import ProductCard from './ProductCard.tsx'
 import './ProductGrid.css'
 
-function ProductGrid({ products }) {
+function ProductGrid({ products }: { products: Product[] }) {
   if (products.length === 0) {
     return <p className="product-grid__empty">No products found.</p>
   }

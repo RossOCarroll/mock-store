@@ -2,7 +2,9 @@
 // `compareAtPrice` (optional) is the original price, so its presence means the item is on sale.
 // `image` is a square photo in public/images/products/ showing the first color; `emoji` is the
 // fallback for products without one.
-export const products = [
+import type { Product } from '../types.ts'
+
+export const products: Product[] = [
   {
     id: 'p001',
     name: 'Floral Wrap Dress',
@@ -192,7 +194,7 @@ export const products = [
   },
 ]
 
-export function isOnSale(product) {
+export function isOnSale(product: Product): product is Product & { compareAtPrice: number } {
   return product.compareAtPrice != null && product.compareAtPrice > product.price
 }
 

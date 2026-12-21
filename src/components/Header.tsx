@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useCart } from '../hooks/useCart.js'
-import { AccountIcon, BagIcon, MenuIcon, SearchIcon } from './Icons.jsx'
-import MenuDrawer from './MenuDrawer.jsx'
+import { useCart } from '../hooks/useCart.ts'
+import { AccountIcon, BagIcon, MenuIcon, SearchIcon } from './Icons.tsx'
+import MenuDrawer from './MenuDrawer.tsx'
 import './Header.css'
 
 const PRIMARY_LINKS = ['Shop', 'About', 'Journal']

@@ -1,13 +1,20 @@
 import { useState } from 'react'
-import ProductGrid from './ProductGrid.jsx'
+import type { Collection, Product } from '../types.ts'
+import ProductGrid from './ProductGrid.tsx'
 import './CollectionTabs.css'
 
 const PAGE_SIZE = 4
 
 // A tab row (Bestsellers / New In / Outlet) above a product grid with a "Load more" button.
-function CollectionTabs({ collections, products }) {
+interface CollectionTabsProps {
+  /** At least one collection; the first is selected initially. */
+  collections: Collection[]
+  products: Product[]
+}
+
+function CollectionTabs({ collections, products }: CollectionTabsProps) {
   const [activeId, setActiveId] = useState(collections[0].id)
-  const active = collections.find((c) => c.id === activeId)
+  const active = collections.find((c) => c.id === activeId) ?? collections[0]
 
   return (
     <section id="shop" className="container section" data-testid="collection-tabs">
@@ -37,7 +44,7 @@ function CollectionTabs({ collections, products }) {
   )
 }
 
-function PagedProducts({ products }) {
+function PagedProducts({ products }: { products: Product[] }) {
   const [visible, setVisible] = useState(PAGE_SIZE)
 
   return (

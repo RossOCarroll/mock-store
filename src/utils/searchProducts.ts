@@ -1,6 +1,8 @@
+import type { Product } from '../types.ts'
+
 // Case-insensitive search over product name, category and description.
 // Every word in the query must match somewhere, so "linen shirt" finds the linen shirt.
-export function searchProducts(products, query) {
+export function searchProducts(products: Product[], query: string): Product[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   if (words.length === 0) return []
 

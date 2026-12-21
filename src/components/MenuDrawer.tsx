@@ -1,13 +1,14 @@
 import { useCallback, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { BRAND_BLURB, infoLinks, menuCategories } from '../data/navigation.js'
-import { products } from '../data/products.js'
-import { useDialog } from '../hooks/useDialog.js'
-import { searchProducts } from '../utils/searchProducts.js'
-import { ChevronRightIcon, CloseIcon, InstagramIcon, PinterestIcon, SearchIcon, TikTokIcon } from './Icons.jsx'
-import ProductImage from './ProductImage.jsx'
-import ProductPrice from './ProductPrice.jsx'
-import QuickView from './QuickView.jsx'
+import { BRAND_BLURB, infoLinks, menuCategories } from '../data/navigation.ts'
+import { products } from '../data/products.ts'
+import { useDialog } from '../hooks/useDialog.ts'
+import type { Product } from '../types.ts'
+import { searchProducts } from '../utils/searchProducts.ts'
+import { ChevronRightIcon, CloseIcon, InstagramIcon, PinterestIcon, SearchIcon, TikTokIcon } from './Icons.tsx'
+import ProductImage from './ProductImage.tsx'
+import ProductPrice from './ProductPrice.tsx'
+import QuickView from './QuickView.tsx'
 import './MenuDrawer.css'
 
 const MAX_RESULTS = 6
@@ -20,11 +21,16 @@ const SOCIAL_LINKS = [
 
 // Left-hand navigation drawer with live product search. Opened by the header's menu and search buttons.
 // `onClose` must be stable (see useDialog).
-function MenuDrawer({ isOpen, onClose }) {
+interface MenuDrawerProps {
+  isOpen: boolean
+  onClose: () => void
+}
+
+function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
   const [query, setQuery] = useState('')
-  const [quickViewProduct, setQuickViewProduct] = useState(null)
-  const panelRef = useRef(null)
-  const searchRef = useRef(null)
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null)
+  const panelRef = useRef<HTMLElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
   const closeQuickView = useCallback(() => setQuickViewProduct(null), [])
 
   useDialog({ isOpen, onClose, panelRef, initialFocusRef: searchRef })
@@ -33,7 +39,7 @@ function MenuDrawer({ isOpen, onClose }) {
   const isSearching = query.trim().length > 0
 
   // Close the menu first so only one dialog is active at a time.
-  const openResult = (product) => {
+  const openResult = (product: Product) => {
     onClose()
     setQuickViewProduct(product)
   }
@@ -115,7 +121,7 @@ function MenuDrawer({ isOpen, onClose }) {
                         onClick={onClose}
                       >
                         <span className="menu-category__thumb" aria-hidden="true">
-                          <ProductImage product={category.thumb} />
+                          {category.thumb && <ProductImage product={category.thumb} />}
                         </span>
                         <span className="menu-category__label">{category.label}</span>
                         <span className="menu-category__count">{category.count}</span>

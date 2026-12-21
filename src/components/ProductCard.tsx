@@ -1,14 +1,15 @@
 import { useCallback, useState } from 'react'
-import { useCart } from '../hooks/useCart.js'
-import { BagIcon, EyeIcon } from './Icons.jsx'
-import ProductBadges from './ProductBadges.jsx'
-import ProductImage from './ProductImage.jsx'
-import ProductPrice from './ProductPrice.jsx'
-import QuickView from './QuickView.jsx'
-import Swatches from './Swatches.jsx'
+import { useCart } from '../hooks/useCart.ts'
+import type { Product } from '../types.ts'
+import { BagIcon, EyeIcon } from './Icons.tsx'
+import ProductBadges from './ProductBadges.tsx'
+import ProductImage from './ProductImage.tsx'
+import ProductPrice from './ProductPrice.tsx'
+import QuickView from './QuickView.tsx'
+import Swatches from './Swatches.tsx'
 import './ProductCard.css'
 
-function ProductCard({ product }) {
+function ProductCard({ product }: { product: Product }) {
   const { id, name, colors, inStock } = product
   const [colorIndex, setColorIndex] = useState(0)
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)

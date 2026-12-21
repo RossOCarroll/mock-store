@@ -1,5 +1,11 @@
+import type { ReactNode } from 'react'
+
 // Simple line icons that inherit the current text color.
-function Icon({ children, size = 22 }) {
+interface SizeProps {
+  size?: number
+}
+
+function Icon({ children, size = 22 }: SizeProps & { children: ReactNode }) {
   return (
     <svg
       width={size}
@@ -53,7 +59,7 @@ export function BagIcon() {
   )
 }
 
-export function CloseIcon({ size = 22 }) {
+export function CloseIcon({ size = 22 }: SizeProps) {
   return (
     <Icon size={size}>
       <path d="M5 5l14 14M19 5 5 19" />
@@ -78,7 +84,7 @@ export function EyeIcon() {
   )
 }
 
-export function PlusIcon({ size = 18 }) {
+export function PlusIcon({ size = 18 }: SizeProps) {
   return (
     <Icon size={size}>
       <path d="M12 5v14M5 12h14" />
@@ -86,7 +92,7 @@ export function PlusIcon({ size = 18 }) {
   )
 }
 
-export function MinusIcon({ size = 18 }) {
+export function MinusIcon({ size = 18 }: SizeProps) {
   return (
     <Icon size={size}>
       <path d="M5 12h14" />
@@ -122,7 +128,7 @@ export function TikTokIcon() {
   )
 }
 
-export function ChevronLeftIcon({ size = 18 }) {
+export function ChevronLeftIcon({ size = 18 }: SizeProps) {
   return (
     <Icon size={size}>
       <path d="m15 5-7 7 7 7" />
@@ -130,7 +136,7 @@ export function ChevronLeftIcon({ size = 18 }) {
   )
 }
 
-export function ChevronRightIcon({ size = 18 }) {
+export function ChevronRightIcon({ size = 18 }: SizeProps) {
   return (
     <Icon size={size}>
       <path d="m9 5 7 7-7 7" />

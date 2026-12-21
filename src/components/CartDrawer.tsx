@@ -1,19 +1,20 @@
-import { useRef, useState } from 'react'
-import { MAX_NOTE_LENGTH, MAX_QUANTITY } from '../context/cartReducer.js'
-import { isOnSale } from '../data/products.js'
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_RATES } from '../data/store.js'
-import { useCart } from '../hooks/useCart.js'
-import { useDialog } from '../hooks/useDialog.js'
-import { formatPrice } from '../utils/formatPrice.js'
-import { CloseIcon, PlusIcon, TrashIcon } from './Icons.jsx'
-import ProductImage from './ProductImage.jsx'
-import QuantityStepper from './QuantityStepper.jsx'
+import { useRef, useState, type FormEvent } from 'react'
+import { MAX_NOTE_LENGTH, MAX_QUANTITY } from '../context/cartReducer.ts'
+import { isOnSale } from '../data/products.ts'
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_RATES } from '../data/store.ts'
+import { useCart } from '../hooks/useCart.ts'
+import type { CartLine as CartLineData } from '../types.ts'
+import { useDialog } from '../hooks/useDialog.ts'
+import { formatPrice } from '../utils/formatPrice.ts'
+import { CloseIcon, PlusIcon, TrashIcon } from './Icons.tsx'
+import ProductImage from './ProductImage.tsx'
+import QuantityStepper from './QuantityStepper.tsx'
 import './CartDrawer.css'
 
 function CartDrawer() {
   const { lines, count, bagTotal, discount, subtotal, isOpen, closeCart } = useCart()
-  const panelRef = useRef(null)
-  const closeButtonRef = useRef(null)
+  const panelRef = useRef<HTMLElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
 
   useDialog({ isOpen, onClose: closeCart, panelRef, initialFocusRef: closeButtonRef })
 
@@ -115,7 +116,7 @@ function CartDrawer() {
   )
 }
 
-function ShippingProgress({ subtotal }) {
+function ShippingProgress({ subtotal }: { subtotal: number }) {
   const remaining = FREE_SHIPPING_THRESHOLD - subtotal
   const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100)
 
@@ -131,7 +132,7 @@ function ShippingProgress({ subtotal }) {
   )
 }
 
-function CartLine({ line }) {
+function CartLine({ line }: { line: CartLineData }) {
   const { setQuantity, removeItem } = useCart()
   const { key, product, color, quantity } = line
 
@@ -183,7 +184,7 @@ function DiscountForm() {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
 
-  const onSubmit = (event) => {
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const result = applyDiscount(code)
     setError(result.ok ? '' : result.error)

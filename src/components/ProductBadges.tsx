@@ -1,7 +1,8 @@
-import { isOnSale } from '../data/products.js'
+import { isOnSale } from '../data/products.ts'
+import type { Product } from '../types.ts'
 import './ProductBadges.css'
 
-function ProductBadges({ product }) {
+function ProductBadges({ product }: { product: Product }) {
   return (
     <div className="badges">
       {product.isNew && <span className="badges__badge">New</span>}

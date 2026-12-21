@@ -1,13 +1,13 @@
-import AnnouncementBar from './components/AnnouncementBar.jsx'
-import CartDrawer from './components/CartDrawer.jsx'
-import CollectionTabs from './components/CollectionTabs.jsx'
-import FeatureBanner from './components/FeatureBanner.jsx'
-import Header from './components/Header.jsx'
-import Hero from './components/Hero.jsx'
-import CartProvider from './context/CartProvider.jsx'
-import { collections } from './data/collections.js'
-import { heroSlides } from './data/heroSlides.js'
-import { products } from './data/products.js'
+import AnnouncementBar from './components/AnnouncementBar.tsx'
+import CartDrawer from './components/CartDrawer.tsx'
+import CollectionTabs from './components/CollectionTabs.tsx'
+import FeatureBanner from './components/FeatureBanner.tsx'
+import Header from './components/Header.tsx'
+import Hero from './components/Hero.tsx'
+import CartProvider from './context/CartProvider.tsx'
+import { collections } from './data/collections.ts'
+import { heroSlides } from './data/heroSlides.ts'
+import { products } from './data/products.ts'
 
 function App() {
   return (
