@@ -25,6 +25,17 @@ export interface Product {
   inStock: boolean
 }
 
+export type ProductsStatus = 'loading' | 'ready' | 'error'
+
+export interface ProductsContextValue {
+  /** Empty until `status` is 'ready'. */
+  products: Product[]
+  productsById: ReadonlyMap<string, Product>
+  status: ProductsStatus
+  /** Loads the catalog again after an error. */
+  retry: () => void
+}
+
 export interface Collection {
   id: string
   label: string
@@ -132,7 +143,10 @@ export interface CartActions {
 }
 
 export interface CartContextValue extends CartActions {
+  /** Empty until the catalog has loaded, even if there are saved items (see `hasPendingItems`). */
   lines: CartLine[]
+  /** True when there are saved items that can't be shown because the catalog hasn't loaded. */
+  hasPendingItems: boolean
   note: string
   isOpen: boolean
   /** Total number of units in the bag. */

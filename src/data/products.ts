@@ -1,201 +1,54 @@
-// Mock catalog of womenswear. Prices are in cents to avoid floating-point rounding errors.
-// `compareAtPrice` (optional) is the original price, so its presence means the item is on sale.
-// `image` is a square photo in public/images/products/ showing the first color; `emoji` is the
-// fallback for products without one.
-import type { Product } from '../types.ts'
+// The product catalog, loaded from the Supabase `products` table (see supabase/migrations/).
+// Components read it with useProducts() rather than calling fetchProducts() directly.
+import type { ProductRow } from '../lib/database.types.ts'
+import { getSupabase } from '../lib/supabase.ts'
+import type { Color, Product } from '../types.ts'
 
-export const products: Product[] = [
-  {
-    id: 'p001',
-    name: 'Floral Wrap Dress',
-    price: 7900,
-    category: 'Dresses',
-    description: 'A flowing midi wrap dress in a lightweight floral print with a tie waist.',
-    emoji: '👗',
-    image: '/images/products/floral-wrap-dress.jpg',
-    colors: [
-      { name: 'Blush', hex: '#e8b4b8' },
-      { name: 'Sage', hex: '#a3b18a' },
-    ],
-    rating: 4.7,
-    isNew: true,
-    inStock: true,
-  },
-  {
-    id: 'p002',
-    name: 'Satin Slip Dress',
-    price: 8900,
-    category: 'Dresses',
-    description: 'A bias-cut satin slip dress with adjustable straps, for evenings out.',
-    emoji: '👗',
-    image: '/images/products/satin-slip-dress.jpg',
-    colors: [
-      { name: 'Champagne', hex: '#e6d3b3' },
-      { name: 'Black', hex: '#1c1917' },
-      { name: 'Rust', hex: '#a4472a' },
-    ],
-    rating: 4.5,
-    isNew: true,
-    inStock: true,
-  },
-  {
-    id: 'p003',
-    name: 'Linen Button-Up Shirt',
-    price: 4900,
-    category: 'Tops',
-    description: 'A relaxed-fit shirt in breathable linen, worn tucked or loose.',
-    emoji: '👚',
-    image: '/images/products/linen-button-up-shirt.jpg',
-    colors: [
-      { name: 'Ivory', hex: '#f3ede2' },
-      { name: 'Sky', hex: '#b9cfe0' },
-    ],
-    rating: 4.4,
-    isNew: true,
-    inStock: true,
-  },
-  {
-    id: 'p004',
-    name: 'Ribbed Knit Top',
-    price: 3200,
-    compareAtPrice: 4500,
-    category: 'Tops',
-    description: 'A fitted rib-knit top with a square neckline in soft stretch cotton.',
-    emoji: '👚',
-    image: '/images/products/ribbed-knit-top.jpg',
-    colors: [
-      { name: 'Oat', hex: '#d8c8b0' },
-      { name: 'Black', hex: '#1c1917' },
-    ],
-    rating: 4.2,
-    isNew: false,
-    inStock: true,
-  },
-  {
-    id: 'p005',
-    name: 'High-Rise Wide Leg Jeans',
-    price: 6900,
-    category: 'Bottoms',
-    description: 'Wide-leg jeans with a high waist, in rigid vintage-wash denim.',
-    emoji: '👖',
-    image: '/images/products/wide-leg-jeans.jpg',
-    colors: [
-      { name: 'Light Wash', hex: '#9fb6cd' },
-      { name: 'Indigo', hex: '#3b4a6b' },
-    ],
-    rating: 4.6,
-    isNew: true,
-    inStock: true,
-  },
-  {
-    id: 'p006',
-    name: 'Pleated Midi Skirt',
-    price: 5500,
-    category: 'Bottoms',
-    description: 'A sunray-pleated midi skirt with an elasticated waist, made to move.',
-    emoji: '👗',
-    image: '/images/products/pleated-midi-skirt.jpg',
-    colors: [{ name: 'Olive', hex: '#7d7f4f' }],
-    rating: 4.3,
-    isNew: false,
-    inStock: false,
-  },
-  {
-    id: 'p007',
-    name: 'Wool Blend Trench Coat',
-    price: 18900,
-    category: 'Outerwear',
-    description: 'A classic double-breasted trench in a warm wool blend, with a belted waist.',
-    emoji: '🧥',
-    image: '/images/products/wool-blend-trench-coat.jpg',
-    colors: [
-      { name: 'Camel', hex: '#b08655' },
-      { name: 'Stone', hex: '#a8a29e' },
-    ],
-    rating: 4.8,
-    isNew: false,
-    inStock: true,
-  },
-  {
-    id: 'p008',
-    name: 'Cropped Denim Jacket',
-    price: 7500,
-    compareAtPrice: 9900,
-    category: 'Outerwear',
-    description: 'A boxy cropped denim jacket that layers over dresses and knits.',
-    emoji: '🧥',
-    image: '/images/products/cropped-denim-jacket.jpg',
-    colors: [{ name: 'Mid Wash', hex: '#6f8fb0' }],
-    rating: 4.1,
-    isNew: false,
-    inStock: true,
-  },
-  {
-    id: 'p009',
-    name: 'Strappy Block Heels',
-    price: 8500,
-    category: 'Shoes',
-    description: 'Strappy sandals on a comfortable 7cm block heel.',
-    emoji: '👠',
-    image: '/images/products/strappy-block-heels.jpg',
-    colors: [
-      { name: 'Tan', hex: '#c19a6b' },
-      { name: 'Black', hex: '#1c1917' },
-    ],
-    rating: 4.0,
-    isNew: true,
-    inStock: true,
-  },
-  {
-    id: 'p010',
-    name: 'Leather Ballet Flats',
-    price: 6500,
-    category: 'Shoes',
-    description: 'Soft leather ballet flats with a cushioned insole for all-day wear.',
-    emoji: '🥿',
-    image: '/images/products/leather-ballet-flats.jpg',
-    colors: [{ name: 'Cream', hex: '#f1e9da' }],
-    rating: 4.6,
-    isNew: false,
-    inStock: false,
-  },
-  {
-    id: 'p011',
-    name: 'Leather Tote Bag',
-    price: 12900,
-    category: 'Accessories',
-    description: 'A roomy tote in pebbled leather with an inner zip pocket that fits a laptop.',
-    emoji: '👜',
-    image: '/images/products/leather-tote-bag.jpg',
-    colors: [
-      { name: 'Cognac', hex: '#8b4a2b' },
-      { name: 'Black', hex: '#1c1917' },
-    ],
-    rating: 4.9,
-    isNew: true,
-    inStock: true,
-  },
-  {
-    id: 'p012',
-    name: 'Silk Neck Scarf',
-    price: 2900,
-    compareAtPrice: 3900,
-    category: 'Accessories',
-    description: 'A printed square of 100% silk, to wear at the neck, in your hair or on a bag.',
-    emoji: '🧣',
-    image: '/images/products/silk-neck-scarf.jpg',
-    colors: [
-      { name: 'Terracotta', hex: '#c2522a' },
-      { name: 'Navy', hex: '#2a3a5c' },
-    ],
-    rating: 4.4,
-    isNew: false,
-    inStock: true,
-  },
-]
+const TIMEOUT_MS = 10_000
+
+function isColor(value: unknown): value is Color {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'name' in value &&
+    typeof value.name === 'string' &&
+    'hex' in value &&
+    typeof value.hex === 'string'
+  )
+}
+
+function toProduct(row: ProductRow): Product {
+  // `colors` is free-form JSON in the database, and the UI relies on there being at least one.
+  const colors: unknown = row.colors
+  if (!Array.isArray(colors) || colors.length === 0 || !colors.every(isColor)) {
+    throw new Error(`Product ${row.id} has invalid colors.`)
+  }
+  return {
+    id: row.id,
+    name: row.name,
+    price: row.price,
+    compareAtPrice: row.compare_at_price ?? undefined,
+    category: row.category,
+    description: row.description,
+    emoji: row.emoji,
+    image: row.image ?? undefined,
+    colors,
+    rating: row.rating,
+    isNew: row.is_new,
+    inStock: row.in_stock,
+  }
+}
+
+export async function fetchProducts(): Promise<Product[]> {
+  const { data, error } = await getSupabase()
+    .from('products')
+    .select('*')
+    .order('id')
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS))
+  if (error) throw new Error(`Could not load products: ${error.message}`)
+  return data.map(toProduct)
+}
 
 export function isOnSale(product: Product): product is Product & { compareAtPrice: number } {
   return product.compareAtPrice != null && product.compareAtPrice > product.price
 }
-
-export const productsById = new Map(products.map((product) => [product.id, product]))

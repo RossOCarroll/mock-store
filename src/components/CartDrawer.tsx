@@ -5,6 +5,7 @@ import { FREE_SHIPPING_THRESHOLD, SHIPPING_RATES } from '../data/store.ts'
 import { useCart } from '../hooks/useCart.ts'
 import type { CartLine as CartLineData } from '../types.ts'
 import { useDialog } from '../hooks/useDialog.ts'
+import { useProducts } from '../hooks/useProducts.ts'
 import { formatPrice } from '../utils/formatPrice.ts'
 import { CloseIcon, PlusIcon, TrashIcon } from './Icons.tsx'
 import ProductImage from './ProductImage.tsx'
@@ -12,7 +13,8 @@ import QuantityStepper from './QuantityStepper.tsx'
 import './CartDrawer.css'
 
 function CartDrawer() {
-  const { lines, count, bagTotal, discount, subtotal, isOpen, closeCart } = useCart()
+  const { lines, hasPendingItems, count, bagTotal, discount, subtotal, isOpen, closeCart } = useCart()
+  const { status, retry } = useProducts()
   const panelRef = useRef<HTMLElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -39,7 +41,20 @@ function CartDrawer() {
           </button>
         </header>
 
-        {lines.length === 0 ? (
+        {hasPendingItems ? (
+          <div className="cart-drawer__empty" aria-live="polite" data-testid="cart-pending">
+            {status === 'error' ? (
+              <>
+                <p>We couldn't load your bag. Your items are still saved.</p>
+                <button type="button" className="button" onClick={retry}>
+                  Try again
+                </button>
+              </>
+            ) : (
+              <p>Loading your bag…</p>
+            )}
+          </div>
+        ) : lines.length === 0 ? (
           <div className="cart-drawer__empty" data-testid="cart-empty">
             <p>Your bag is empty.</p>
             <button type="button" className="button" onClick={closeCart}>

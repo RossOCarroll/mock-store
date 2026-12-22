@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer, type ReactNode } from 'react'
 import { findDiscount, getDiscountAmount, normalizeCode } from '../data/discounts.ts'
-import { productsById } from '../data/products.ts'
+import { useProducts } from '../hooks/useProducts.ts'
 import type { CartActions, CartContextValue, CartItem, CartLine, CartState } from '../types.ts'
 import { CartContext } from './cartContext.ts'
 import { cartReducer, initialCartState, MAX_NOTE_LENGTH } from './cartReducer.ts'
@@ -11,20 +11,20 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-// localStorage is untrusted input: keep only well-formed items for products that can still be bought.
+// localStorage is untrusted input: keep only well-formed items.
+// Whether each product can still be bought is checked once the catalog has loaded (see `lines`).
 function isValidItem(item: unknown): item is CartItem {
   return (
     isRecord(item) &&
     typeof item.key === 'string' &&
     typeof item.productId === 'string' &&
     typeof item.color === 'string' &&
-    Boolean(productsById.get(item.productId)?.inStock) &&
     Number.isInteger(item.quantity) &&
     (item.quantity as number) > 0
   )
 }
 
-// Restores the saved cart, dropping anything malformed or no longer purchasable.
+// Restores the saved cart, dropping anything malformed.
 // Accepts the older format too (a bare array of items).
 function loadInitialState(): CartState {
   try {
@@ -45,6 +45,7 @@ function loadInitialState(): CartState {
 function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, undefined, loadInitialState)
   const { items, discountCode, note, isOpen } = state
+  const { productsById, status } = useProducts()
 
   useEffect(() => {
     try {
@@ -77,10 +78,10 @@ function CartProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo<CartContextValue>(() => {
-    // Items whose product has left the catalog are skipped rather than crashing the drawer.
+    // Items whose product has sold out or left the catalog are skipped.
     const lines = items.flatMap((item): CartLine[] => {
       const product = productsById.get(item.productId)
-      return product ? [{ ...item, product }] : []
+      return product?.inStock ? [{ ...item, product }] : []
     })
     const bagTotal = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0)
     const discountInfo = discountCode ? findDiscount(discountCode) : null
@@ -89,6 +90,7 @@ function CartProvider({ children }: { children: ReactNode }) {
     return {
       ...actions,
       lines,
+      hasPendingItems: status !== 'ready' && items.length > 0,
       note,
       isOpen,
       count: lines.reduce((sum, line) => sum + line.quantity, 0),
@@ -105,7 +107,7 @@ function CartProvider({ children }: { children: ReactNode }) {
           : null,
       subtotal: bagTotal - discountAmount,
     }
-  }, [items, discountCode, note, isOpen, actions])
+  }, [items, discountCode, note, isOpen, actions, productsById, status])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

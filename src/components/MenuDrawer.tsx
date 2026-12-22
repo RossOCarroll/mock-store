@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { BRAND_BLURB, infoLinks, menuCategories } from '../data/navigation.ts'
-import { products } from '../data/products.ts'
+import { BRAND_BLURB, getMenuCategories, infoLinks } from '../data/navigation.ts'
 import { useDialog } from '../hooks/useDialog.ts'
+import { useProducts } from '../hooks/useProducts.ts'
 import type { Product } from '../types.ts'
 import { searchProducts } from '../utils/searchProducts.ts'
 import { ChevronRightIcon, CloseIcon, InstagramIcon, PinterestIcon, SearchIcon, TikTokIcon } from './Icons.tsx'
@@ -27,6 +27,7 @@ interface MenuDrawerProps {
 }
 
 function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
+  const { products, status } = useProducts()
   const [query, setQuery] = useState('')
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null)
   const panelRef = useRef<HTMLElement>(null)
@@ -37,6 +38,12 @@ function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
 
   const results = searchProducts(products, query)
   const isSearching = query.trim().length > 0
+  const menuCategories = status === 'ready' ? getMenuCategories(products) : []
+
+  let resultsMessage = `${results.length} ${results.length === 1 ? 'product' : 'products'}`
+  if (status === 'loading') resultsMessage = 'Loading products…'
+  else if (status === 'error') resultsMessage = "Search isn't available right now."
+  else if (results.length === 0) resultsMessage = `No products match "${query.trim()}".`
 
   // Close the menu first so only one dialog is active at a time.
   const openResult = (product: Product) => {
@@ -83,11 +90,7 @@ function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
           <div className="menu-drawer__body">
             {isSearching ? (
               <section className="search-results" aria-live="polite" data-testid="search-results">
-                <p className="search-results__count">
-                  {results.length === 0
-                    ? `No products match "${query.trim()}".`
-                    : `${results.length} ${results.length === 1 ? 'product' : 'products'}`}
-                </p>
+                <p className="search-results__count">{resultsMessage}</p>
                 <ul className="search-results__list">
                   {results.slice(0, MAX_RESULTS).map((product) => (
                     <li key={product.id}>
