@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import { useCart } from '../hooks/useCart.ts'
 import { AccountIcon, BagIcon, MenuIcon, SearchIcon } from './Icons.tsx'
 import MenuDrawer from './MenuDrawer.tsx'
@@ -15,6 +16,8 @@ function Header() {
   const [isSolid, setIsSolid] = useState(() => window.scrollY > SOLID_AFTER_PX)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const { count, openCart } = useCart()
+  // Only the homepage has a hero for the header to lie over.
+  const isOverHero = useLocation().pathname === '/'
 
   const openMenu = () => setIsMenuOpen(true)
   const closeMenu = useCallback(() => setIsMenuOpen(false), [])
@@ -26,7 +29,7 @@ function Header() {
   }, [])
 
   return (
-    <header className={`header${isSolid ? ' header--solid' : ''}`} data-testid="site-header">
+    <header className={`header${isOverHero ? '' : ' header--opaque'}${isSolid ? ' header--solid' : ''}`} data-testid="site-header">
       <div className="header__bar">
         <div className="header__left">
           <button
@@ -41,24 +44,24 @@ function Header() {
           </button>
           <nav className="header__primary" aria-label="Primary">
             {PRIMARY_LINKS.map((label) => (
-              <a key={label} href="#shop" className="header__link">
+              <Link key={label} to="/#shop" className="header__link">
                 {label}
-              </a>
+              </Link>
             ))}
           </nav>
         </div>
 
-        <a href="/" className="header__logo">
+        <Link to="/" className="header__logo">
           Mock Store
-        </a>
+        </Link>
 
         <div className="header__right">
           <button type="button" className="header__icon" onClick={openMenu} aria-label="Search" data-testid="header-search">
             <SearchIcon />
           </button>
-          <button type="button" className="header__icon header__icon--hide-mobile" aria-label="Account" data-testid="header-account">
+          <Link to="/account" className="header__icon" aria-label="Account" data-testid="header-account">
             <AccountIcon />
-          </button>
+          </Link>
           <button
             type="button"
             className="header__icon header__bag"
@@ -78,9 +81,9 @@ function Header() {
 
       <nav className="header__categories" aria-label="Categories">
         {CATEGORY_LINKS.map((label) => (
-          <a key={label} href="#shop" className="header__link">
+          <Link key={label} to="/#shop" className="header__link">
             {label}
-          </a>
+          </Link>
         ))}
       </nav>
 

@@ -12,6 +12,7 @@
 
 .header:hover,
 .header:focus-within,
+.header--opaque,
 .header--solid {
   background: var(--bg);
   color: var(--text);
@@ -110,8 +111,7 @@
 
 @media (max-width: 900px) {
   .header__primary,
-  .header__categories,
-  .header__icon--hide-mobile {
+  .header__categories {
     display: none;
   }
 

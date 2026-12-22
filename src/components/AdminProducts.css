@@ -1,0 +1,33 @@
+.admin-products {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-product {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.admin-product__thumb {
+  position: relative;
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--surface-alt);
+}
+
+.admin-product__info {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.admin-product__name {
+  margin: 0;
+}

@@ -16,14 +16,19 @@ export interface Product {
   description: string
   /** Placeholder shown when there is no `image`. */
   emoji: string
-  /** Square photo in public/images/products/, showing the first color. */
+  /** URL of a square photo showing the first color. */
   image?: string
+  /** Where that photo is stored (see productImages.ts). */
+  imagePath?: string
   /** Swatches; the first one is the default selection. */
   colors: Color[]
   rating: number
   isNew: boolean
   inStock: boolean
 }
+
+/** What an admin fills in. The photo is handled separately. */
+export type ProductDraft = Omit<Product, 'id' | 'image' | 'imagePath'>
 
 export type ProductsStatus = 'loading' | 'ready' | 'error'
 
@@ -34,6 +39,8 @@ export interface ProductsContextValue {
   status: ProductsStatus
   /** Loads the catalog again after an error. */
   retry: () => void
+  /** Reloads in the background, keeping the current products on screen. */
+  refresh: () => Promise<void>
 }
 
 export interface Collection {
@@ -95,12 +102,20 @@ export interface CartItem {
   quantity: number
 }
 
-export interface CartState {
+/** The part of the cart that is stored, in this browser and in the customer's account. */
+export interface SavedCart {
   items: CartItem[]
   /** Normalized code, validated before it is stored. */
   discountCode: string | null
   note: string
+}
+
+export interface CartState extends SavedCart {
   isOpen: boolean
+  /** The customer this cart belongs to, or null for a guest's. */
+  ownerId: string | null
+  /** True when there are changes that aren't in the customer's account yet. */
+  isDirty: boolean
 }
 
 export type CartAction =
@@ -113,6 +128,11 @@ export type CartAction =
   | { type: 'clear' }
   | { type: 'open' }
   | { type: 'close' }
+  /** The customer's saved cart has loaded. */
+  | { type: 'loggedIn'; userId: string; saved: SavedCart }
+  | { type: 'loggedOut' }
+  /** `saved` is what was sent, to tell whether anything changed since. */
+  | { type: 'saved'; saved: SavedCart }
 
 /** A cart item joined with its catalog product. */
 export interface CartLine extends CartItem {
@@ -156,4 +176,61 @@ export interface CartContextValue extends CartActions {
   discount: AppliedDiscount | null
   /** After discount, in cents. */
   subtotal: number
+}
+
+// --- Accounts and orders ---
+
+export interface AuthUser {
+  id: string
+  email: string
+}
+
+export interface AuthContextValue {
+  user: AuthUser | null
+  /** True until we know whether someone is logged in. */
+  isLoading: boolean
+  isAdmin: boolean
+  isAdminLoading: boolean
+  /** These reject with a message that can be shown to the customer. */
+  signIn: (email: string, password: string) => Promise<void>
+  signUp: (email: string, password: string) => Promise<{ needsConfirmation: boolean }>
+  signOut: () => Promise<void>
+}
+
+export type OrderStatus = 'placed' | 'shipped' | 'delivered' | 'cancelled'
+
+export interface Address {
+  fullName: string
+  line1: string
+  line2: string
+  city: string
+  region: string
+  postalCode: string
+  country: string
+}
+
+/** Copied from the product when the order was placed. */
+export interface OrderItem {
+  id: number
+  productName: string
+  color: string
+  unitPrice: number
+  quantity: number
+}
+
+export interface Order {
+  id: string
+  /** Shown to customers, e.g. #1001. */
+  number: number
+  email: string
+  status: OrderStatus
+  createdAt: string
+  address: Address
+  note: string
+  discountCode: string | null
+  bagTotal: number
+  discountAmount: number
+  shippingAmount: number
+  total: number
+  items: OrderItem[]
 }

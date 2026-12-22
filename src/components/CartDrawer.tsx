@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { MAX_NOTE_LENGTH, MAX_QUANTITY } from '../context/cartReducer.ts'
 import { isOnSale } from '../data/products.ts'
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_RATES } from '../data/store.ts'
@@ -116,9 +117,9 @@ function CartDrawer() {
               </div>
               <p className="cart-drawer__note">Taxes and shipping calculated at checkout</p>
               <div className="cart-drawer__actions">
-                <button type="button" className="button" data-testid="cart-checkout">
+                <Link to="/checkout" className="button" onClick={closeCart} data-testid="cart-checkout">
                   Checkout
-                </button>
+                </Link>
                 <button type="button" className="button button--outline" data-testid="cart-view-bag">
                   View bag
                 </button>

@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router'
 import { BRAND_BLURB, getMenuCategories, infoLinks } from '../data/navigation.ts'
 import { useDialog } from '../hooks/useDialog.ts'
 import { useProducts } from '../hooks/useProducts.ts'
@@ -118,8 +119,8 @@ function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
                 <ul className="menu-categories">
                   {menuCategories.map((category) => (
                     <li key={category.label}>
-                      <a
-                        href="#shop"
+                      <Link
+                        to="/#shop"
                         className={`menu-category${category.highlight ? ' menu-category--highlight' : ''}`}
                         onClick={onClose}
                       >
@@ -129,7 +130,7 @@ function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
                         <span className="menu-category__label">{category.label}</span>
                         <span className="menu-category__count">{category.count}</span>
                         <ChevronRightIcon size={22} />
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -139,9 +140,9 @@ function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
                     <ul key={i} className="menu-links__column">
                       {column.map((label) => (
                         <li key={label}>
-                          <a href="#shop" className="menu-links__link" onClick={onClose}>
+                          <Link to="/#shop" className="menu-links__link" onClick={onClose}>
                             {label}
-                          </a>
+                          </Link>
                         </li>
                       ))}
                     </ul>
@@ -153,9 +154,9 @@ function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
                 <ul className="menu-social">
                   {SOCIAL_LINKS.map(({ label, Icon }) => (
                     <li key={label}>
-                      <a href="#shop" className="menu-social__link" aria-label={label} onClick={onClose}>
+                      <Link to="/#shop" className="menu-social__link" aria-label={label} onClick={onClose}>
                         <Icon />
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>

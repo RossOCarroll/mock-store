@@ -34,9 +34,14 @@ function ProductsProvider({ children }: { children: ReactNode }) {
     setAttempt((n) => n + 1)
   }, [])
 
+  const refresh = useCallback(async () => {
+    setProducts(await fetchProducts())
+    setStatus('ready')
+  }, [])
+
   const value = useMemo<ProductsContextValue>(
-    () => ({ products, productsById: new Map(products.map((p) => [p.id, p])), status, retry }),
-    [products, status, retry],
+    () => ({ products, productsById: new Map(products.map((p) => [p.id, p])), status, retry, refresh }),
+    [products, status, retry, refresh],
   )
 
   return <ProductsContext.Provider value={value}>{children}</ProductsContext.Provider>

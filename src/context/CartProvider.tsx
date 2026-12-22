@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useReducer, type ReactNode } from 'react'
+import { useEffect, useMemo, useReducer, useState, type ReactNode } from 'react'
+import { fetchCart, saveCart } from '../data/carts.ts'
 import { findDiscount, getDiscountAmount, normalizeCode } from '../data/discounts.ts'
+import { useAuth } from '../hooks/useAuth.ts'
 import { useProducts } from '../hooks/useProducts.ts'
 import type { CartActions, CartContextValue, CartItem, CartLine, CartState } from '../types.ts'
 import { CartContext } from './cartContext.ts'
 import { cartReducer, initialCartState, MAX_NOTE_LENGTH } from './cartReducer.ts'
 
 const STORAGE_KEY = 'mock-store-cart'
+const SAVE_DELAY_MS = 400
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -36,6 +39,8 @@ function loadInitialState(): CartState {
       items: Array.isArray(saved.items) ? saved.items.filter(isValidItem) : [],
       discountCode: typeof saved.discountCode === 'string' && findDiscount(saved.discountCode) ? saved.discountCode : null,
       note: typeof saved.note === 'string' ? saved.note.slice(0, MAX_NOTE_LENGTH) : '',
+      ownerId: typeof saved.ownerId === 'string' ? saved.ownerId : null,
+      isDirty: saved.isDirty === true,
     }
   } catch {
     return initialCartState
@@ -44,16 +49,57 @@ function loadInitialState(): CartState {
 
 function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, undefined, loadInitialState)
-  const { items, discountCode, note, isOpen } = state
+  const { items, discountCode, note, isOpen, ownerId, isDirty } = state
+  const { user, isLoading: isAuthLoading } = useAuth()
+  const userId = user?.id
+  // The customer whose saved cart has been loaded, so it's safe to save over it.
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null)
   const { productsById, status } = useProducts()
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, discountCode, note }))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ items, discountCode, note, ownerId, isDirty }))
     } catch {
       // Storage can be full or blocked (e.g. private browsing). The cart still works for this visit.
     }
-  }, [items, discountCode, note])
+  }, [items, discountCode, note, ownerId, isDirty])
+
+  // Load the saved cart on login, and don't leave a customer's bag behind on logout.
+  useEffect(() => {
+    if (isAuthLoading) return
+    if (!userId) {
+      dispatch({ type: 'loggedOut' })
+      return
+    }
+    let isStale = false
+    fetchCart(userId).then(
+      (saved) => {
+        if (isStale) return
+        dispatch({ type: 'loggedIn', userId, saved })
+        setLoadedUserId(userId)
+      },
+      // The bag still works in this browser, and loading is tried again on the next visit.
+      (error: unknown) => console.error(error),
+    )
+    return () => {
+      isStale = true
+      setLoadedUserId(null)
+    }
+  }, [userId, isAuthLoading])
+
+  // Save changes to the customer's account shortly after the last one.
+  useEffect(() => {
+    if (!isDirty || !userId || ownerId !== userId || loadedUserId !== userId) return
+    const saved = { items, discountCode, note }
+    const timer = setTimeout(() => {
+      saveCart(saved).then(
+        () => dispatch({ type: 'saved', saved }),
+        // Still marked as changed, so it's saved with the next change or on the next visit.
+        (error: unknown) => console.error(error),
+      )
+    }, SAVE_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [items, discountCode, note, isDirty, userId, ownerId, loadedUserId])
 
   const actions = useMemo<CartActions>(
     () => ({

@@ -1,28 +1,38 @@
+import { BrowserRouter, Route, Routes } from 'react-router'
 import AnnouncementBar from './components/AnnouncementBar.tsx'
 import CartDrawer from './components/CartDrawer.tsx'
-import CollectionTabs from './components/CollectionTabs.tsx'
-import FeatureBanner from './components/FeatureBanner.tsx'
 import Header from './components/Header.tsx'
-import Hero from './components/Hero.tsx'
+import ScrollManager from './components/ScrollManager.tsx'
+import AuthProvider from './context/AuthProvider.tsx'
 import CartProvider from './context/CartProvider.tsx'
 import ProductsProvider from './context/ProductsProvider.tsx'
-import { collections } from './data/collections.ts'
-import { heroSlides } from './data/heroSlides.ts'
+import AccountPage from './pages/AccountPage.tsx'
+import AdminPage from './pages/AdminPage.tsx'
+import CheckoutPage from './pages/CheckoutPage.tsx'
+import HomePage from './pages/HomePage.tsx'
+import NotFoundPage from './pages/NotFoundPage.tsx'
 
 function App() {
   return (
-    <ProductsProvider>
-      <CartProvider>
-        <AnnouncementBar />
-        <Header />
-        <main>
-          <Hero slides={heroSlides} />
-          <CollectionTabs collections={collections} />
-          <FeatureBanner />
-        </main>
-        <CartDrawer />
-      </CartProvider>
-    </ProductsProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <ProductsProvider>
+          <CartProvider>
+            <AnnouncementBar />
+            <Header />
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/account" element={<AccountPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/admin" element={<AdminPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+            <CartDrawer />
+            <ScrollManager />
+          </CartProvider>
+        </ProductsProvider>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
 

@@ -1,6 +1,7 @@
 import type { Discount } from '../types.ts'
 
-// Demo discount codes. Amounts are in cents.
+// Demo discount codes, for the bag's preview. Amounts are in cents.
+// Orders use the database's discount_codes table, so change both together.
 export const DISCOUNT_CODES: Record<string, Discount> = {
   WELCOME10: { description: '10% off your order', percentOff: 10 },
   SUMMER25: { description: '$25 off orders over $150', amountOff: 2500, minSubtotal: 15000 },
