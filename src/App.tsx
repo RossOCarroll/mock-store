@@ -14,7 +14,7 @@ import NotFoundPage from './pages/NotFoundPage.tsx'
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <AuthProvider>
         <ProductsProvider>
           <CartProvider>

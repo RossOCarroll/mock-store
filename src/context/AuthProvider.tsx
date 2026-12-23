@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { getSupabase, isSupabaseConfigured } from '../lib/supabase.ts'
 import type { AuthContextValue, AuthUser } from '../types.ts'
+import { publicUrl } from '../utils/publicUrl.ts'
 import { AuthContext } from './authContext.ts'
 
 const actions: Pick<AuthContextValue, 'signIn' | 'signUp' | 'signOut'> = {
@@ -12,7 +13,7 @@ const actions: Pick<AuthContextValue, 'signIn' | 'signUp' | 'signOut'> = {
     const { data, error } = await getSupabase().auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: `${window.location.origin}/account` },
+      options: { emailRedirectTo: window.location.origin + publicUrl('/account') },
     })
     if (error) throw error
     return { needsConfirmation: !data.session }

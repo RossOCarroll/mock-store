@@ -2,6 +2,8 @@
 
 A mock e-commerce store built with React, TypeScript, Vite and Supabase.
 
+**Live demo:** https://rossocarroll.github.io/mock-store/
+
 ## Getting started
 
 ```bash
@@ -21,7 +23,7 @@ npm run dev
 ## Supabase setup
 
 1. Run the files in `supabase/migrations/` in order in the Supabase SQL editor.
-2. In the Auth URL settings, set the site URL to where the app runs, e.g. `http://localhost:5173`.
+2. In the Auth URL settings, set the site URL to where the app runs, and add `http://localhost:5173/**` as a redirect URL.
 3. Create an account in the app, then make it an admin in the SQL editor:
    ```sql
    insert into public.admins select id from auth.users where email = 'you@example.com';

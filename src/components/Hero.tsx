@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { HeroSlide } from '../types.ts'
+import { publicUrl } from '../utils/publicUrl.ts'
 import { ArrowLeftIcon, ArrowRightIcon } from './Icons.tsx'
 import './Hero.css'
 
@@ -25,7 +26,7 @@ function Hero({ slides }: { slides: HeroSlide[] }) {
       {slides.map((s, i) => (
         <img
           key={s.id}
-          src={s.image}
+          src={publicUrl(s.image)}
           alt={i === index ? s.alt : ''}
           aria-hidden={i !== index}
           className={`hero__image${i === index ? ' hero__image--active' : ''}`}

@@ -1,10 +1,11 @@
+import { publicUrl } from '../utils/publicUrl.ts'
 import './FeatureBanner.css'
 
 function FeatureBanner() {
   return (
     <section className="feature-banner" data-testid="feature-banner">
       <img
-        src="/images/banner-dresses.jpg"
+        src={publicUrl('/images/banner-dresses.jpg')}
         alt="Woman in a flowing cream dress in a windswept field at sunset"
         className="feature-banner__image"
         loading="lazy"

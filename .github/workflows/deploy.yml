@@ -1,0 +1,47 @@
+# Builds the site and publishes it to GitHub Pages at https://rossocarroll.github.io/mock-store/
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, feature/supabase]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: Build
+        # Repository variables, not secrets: both values are public and end up in the browser.
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          : "${VITE_SUPABASE_URL:?Set this repository variable}" "${VITE_SUPABASE_PUBLISHABLE_KEY:?Set this repository variable}"
+          npm run build -- --base=/mock-store/
+      # Pages serves 404.html for unknown paths, so links straight to /account etc. still open the app.
+      - run: cp dist/index.html dist/404.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v5
