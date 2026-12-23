@@ -5,6 +5,14 @@ export interface Color {
   hex: string
 }
 
+/** One color and size of a product. */
+export interface Variant {
+  color: string
+  size: string
+  /** How many are left. */
+  stock: number
+}
+
 export interface Product {
   id: string
   name: string
@@ -24,11 +32,16 @@ export interface Product {
   colors: Color[]
   rating: number
   isNew: boolean
+  /** Every color and size, with sizes in display order. */
+  variants: Variant[]
+  /** Turned off by an admin to stop selling it, whatever the stock. */
+  isForSale: boolean
+  /** For sale, with at least one variant left. */
   inStock: boolean
 }
 
 /** What an admin fills in. The photo is handled separately. */
-export type ProductDraft = Omit<Product, 'id' | 'image' | 'imagePath'>
+export type ProductDraft = Omit<Product, 'id' | 'image' | 'imagePath' | 'inStock'>
 
 export type ProductsStatus = 'loading' | 'ready' | 'error'
 
@@ -39,8 +52,8 @@ export interface ProductsContextValue {
   status: ProductsStatus
   /** Loads the catalog again after an error. */
   retry: () => void
-  /** Reloads in the background, keeping the current products on screen. */
-  refresh: () => Promise<void>
+  /** Reloads in the background, keeping the current products on screen, and returns the new ones. */
+  refresh: () => Promise<Product[]>
 }
 
 export interface Collection {
@@ -93,12 +106,13 @@ export interface MenuCategory {
 
 // --- Cart ---
 
-/** One product in one color. Product details are looked up from the catalog, not stored. */
+/** One product in one color and size. Product details are looked up from the catalog, not stored. */
 export interface CartItem {
-  /** `${productId}:${color}`, see lineKey(). */
+  /** `${productId}:${color}:${size}`, see lineKey(). */
   key: string
   productId: string
   color: string
+  size: string
   quantity: number
 }
 
@@ -119,7 +133,7 @@ export interface CartState extends SavedCart {
 }
 
 export type CartAction =
-  | { type: 'add'; productId: string; color: string; quantity?: number }
+  | { type: 'add'; productId: string; color: string; size: string; quantity?: number }
   | { type: 'setQuantity'; key: string; quantity: number }
   | { type: 'remove'; key: string }
   | { type: 'applyDiscount'; code: string }
@@ -134,9 +148,10 @@ export type CartAction =
   /** `saved` is what was sent, to tell whether anything changed since. */
   | { type: 'saved'; saved: SavedCart }
 
-/** A cart item joined with its catalog product. */
+/** A cart item joined with its catalog product. `quantity` is never more than what's left. */
 export interface CartLine extends CartItem {
   product: Product
+  stock: number
 }
 
 export interface AppliedDiscount {
@@ -151,7 +166,7 @@ export interface AppliedDiscount {
 export type ApplyDiscountResult = { ok: true } | { ok: false; error: string }
 
 export interface CartActions {
-  addItem: (productId: string, color: string, quantity?: number) => void
+  addItem: (productId: string, color: string, size: string, quantity?: number) => void
   setQuantity: (key: string, quantity: number) => void
   removeItem: (key: string) => void
   setNote: (note: string) => void
@@ -214,6 +229,7 @@ export interface OrderItem {
   id: number
   productName: string
   color: string
+  size: string
   unitPrice: number
   quantity: number
 }

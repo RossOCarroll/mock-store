@@ -1,6 +1,6 @@
 // The product catalog, loaded from the Supabase `products` table (see supabase/migrations/).
 // Components read it with useProducts() rather than calling fetchProducts() directly.
-import type { ProductInsert, ProductRow } from '../lib/database.types.ts'
+import type { ProductInsert, ProductWithVariantsRow } from '../lib/database.types.ts'
 import { getSupabase } from '../lib/supabase.ts'
 import type { Color, Product, ProductDraft } from '../types.ts'
 import { getImageUrl, removeImage, uploadImage } from './productImages.ts'
@@ -18,12 +18,15 @@ function isColor(value: unknown): value is Color {
   )
 }
 
-function toProduct(row: ProductRow): Product {
+function toProduct(row: ProductWithVariantsRow): Product {
   // `colors` is free-form JSON in the database, and the UI relies on there being at least one.
   const colors: unknown = row.colors
   if (!Array.isArray(colors) || colors.length === 0 || !colors.every(isColor)) {
     throw new Error(`Product ${row.id} has invalid colors.`)
   }
+  const variants = [...row.product_variants]
+    .sort((a, b) => a.position - b.position)
+    .map(({ color, size, stock }) => ({ color, size, stock }))
   return {
     id: row.id,
     name: row.name,
@@ -37,14 +40,16 @@ function toProduct(row: ProductRow): Product {
     colors,
     rating: row.rating,
     isNew: row.is_new,
-    inStock: row.in_stock,
+    variants,
+    isForSale: row.in_stock,
+    inStock: row.in_stock && variants.some((variant) => variant.stock > 0),
   }
 }
 
 export async function fetchProducts(): Promise<Product[]> {
   const { data, error } = await getSupabase()
     .from('products')
-    .select('*')
+    .select('*, product_variants(*)')
     .order('created_at')
     .order('id')
     .abortSignal(AbortSignal.timeout(TIMEOUT_MS))
@@ -66,11 +71,17 @@ export async function saveProduct(existing: Product | null, draft: ProductDraft,
     colors: draft.colors.map(({ name, hex }) => ({ name, hex })),
     rating: draft.rating,
     is_new: draft.isNew,
-    in_stock: draft.inStock,
+    in_stock: draft.isForSale,
   }
-  const table = getSupabase().from('products')
-  // .select().single() turns a write that row-level security blocked into an error.
-  const { error } = await (existing ? table.update(row).eq('id', existing.id) : table.insert(row)).select('id').single()
+  const { error } = await getSupabase().rpc('save_product', {
+    p_id: existing?.id ?? null,
+    p_product: row,
+    // The difference from what the admin saw, so items sold in the meantime aren't put back.
+    p_variants: draft.variants.map(({ color, size, stock }) => {
+      const before = existing?.variants.find((variant) => variant.color === color && variant.size === size)?.stock ?? 0
+      return { color, size, change: stock - before }
+    }),
+  })
   if (error) {
     await removeImage(newImage)
     throw new Error(`Could not save the product: ${error.message}`)
@@ -80,6 +91,7 @@ export async function saveProduct(existing: Product | null, draft: ProductDraft,
 
 /** Admins only. Past orders keep their copy of the name and price. */
 export async function deleteProduct(product: Product): Promise<void> {
+  // .select().single() turns a delete that row-level security blocked into an error.
   const { error } = await getSupabase().from('products').delete().eq('id', product.id).select('id').single()
   if (error) throw new Error(`Could not delete the product: ${error.message}`)
   await removeImage(product.imagePath)

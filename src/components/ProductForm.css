@@ -56,3 +56,29 @@
 .product-form__check input {
   accent-color: var(--accent);
 }
+
+.product-form__stock {
+  overflow-x: auto;
+}
+
+.product-form__stock table {
+  border-spacing: 0.5rem;
+}
+
+.product-form__stock caption {
+  text-align: left;
+}
+
+.product-form__stock th {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.product-form__stock th[scope='row'] {
+  text-align: left;
+}
+
+.product-form__stock .field__input {
+  width: 4.5rem;
+  text-align: center;
+}

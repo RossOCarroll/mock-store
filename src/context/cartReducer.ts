@@ -1,5 +1,5 @@
 // Pure cart state logic, kept separate from React so it is easy to test.
-// A cart line is one product in one color: { key, productId, color, quantity }.
+// A cart line is one product in one color and size: { key, productId, color, size, quantity }.
 // Product details (name, price, ...) are looked up from the catalog, not stored here.
 import type { CartAction, CartItem, CartState } from '../types.ts'
 
@@ -15,8 +15,8 @@ export const initialCartState: CartState = {
   isDirty: false,
 }
 
-export function lineKey(productId: string, color: string): string {
-  return `${productId}:${color}`
+export function lineKey(productId: string, color: string, size: string): string {
+  return `${productId}:${color}:${size}`
 }
 
 function clampQuantity(quantity: number): number {
@@ -50,14 +50,14 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
 function reduce(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case 'add': {
-      const { productId, color, quantity = 1 } = action
-      const key = lineKey(productId, color)
+      const { productId, color, size, quantity = 1 } = action
+      const key = lineKey(productId, color, size)
       const existing = state.items.find((item) => item.key === key)
       const items = existing
         ? state.items.map((item) =>
             item.key === key ? { ...item, quantity: clampQuantity(item.quantity + quantity) } : item,
           )
-        : [...state.items, { key, productId, color, quantity: clampQuantity(quantity) }]
+        : [...state.items, { key, productId, color, size, quantity: clampQuantity(quantity) }]
       return { ...state, items, isOpen: true }
     }
 

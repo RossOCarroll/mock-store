@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { IMAGE_TYPES } from '../data/productImages.ts'
 import { saveProduct } from '../data/products.ts'
-import type { Color, Product } from '../types.ts'
+import type { Color, Product, Variant } from '../types.ts'
 import { getErrorMessage } from '../utils/getErrorMessage.ts'
 import { parsePrice } from '../utils/parsePrice.ts'
+import { getSizes, hasSizes, ONE_SIZE } from '../utils/variants.ts'
 import Field from './Field.tsx'
 import ProductImage from './ProductImage.tsx'
 import './ProductForm.css'
@@ -15,6 +16,20 @@ interface ProductFormProps {
   categories: string[]
   onSaved: () => Promise<void>
   onCancel: () => void
+}
+
+/** A color being edited. The id stays the same when it's renamed. */
+interface ColorRow extends Color {
+  id: string
+}
+
+function stockKey(colorId: string, size: string): string {
+  return `${colorId}:${size}`
+}
+
+function parseSizes(input: string): string[] {
+  const sizes = [...new Set(input.split(',').map((size) => size.trim()).filter(Boolean))]
+  return sizes.length > 0 ? sizes : [ONE_SIZE]
 }
 
 function toDollars(cents: number | undefined): string {
@@ -29,9 +44,25 @@ function ProductForm({ product, categories, onSaved, onCancel }: ProductFormProp
   const [compareAtPrice, setCompareAtPrice] = useState(toDollars(product?.compareAtPrice))
   const [rating, setRating] = useState(String(product?.rating ?? 5))
   const [emoji, setEmoji] = useState(product?.emoji ?? '👗')
-  const [colors, setColors] = useState<Color[]>(product?.colors ?? [{ name: '', hex: '#c2522a' }])
+  const [colors, setColors] = useState<ColorRow[]>(() =>
+    (product?.colors ?? [{ name: '', hex: '#c2522a' }]).map((color) => ({ ...color, id: crypto.randomUUID() })),
+  )
+  const [sizesInput, setSizesInput] = useState(() => {
+    if (!product) return 'XS, S, M, L, XL'
+    return hasSizes(product) ? getSizes(product).join(', ') : ''
+  })
+  // Stock as typed, by color row and size, so renaming a color keeps its numbers.
+  const [stock, setStock] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      colors.flatMap((color) =>
+        (product?.variants ?? [])
+          .filter((variant) => variant.color === color.name)
+          .map((variant) => [stockKey(color.id, variant.size), String(variant.stock)]),
+      ),
+    ),
+  )
   const [isNew, setIsNew] = useState(product?.isNew ?? true)
-  const [inStock, setInStock] = useState(product?.inStock ?? true)
+  const [isForSale, setIsForSale] = useState(product?.isForSale ?? true)
   const [file, setFile] = useState<File | null>(null)
   const [error, setError] = useState('')
   const [isBusy, setIsBusy] = useState(false)
@@ -40,6 +71,8 @@ function ProductForm({ product, categories, onSaved, onCancel }: ProductFormProp
   useEffect(() => {
     if (previewUrl) return () => URL.revokeObjectURL(previewUrl)
   }, [previewUrl])
+
+  const sizes = parseSizes(sizesInput)
 
   const updateColor = (index: number, change: Partial<Color>) =>
     setColors(colors.map((color, i) => (i === index ? { ...color, ...change } : color)))
@@ -56,6 +89,15 @@ function ProductForm({ product, categories, onSaved, onCancel }: ProductFormProp
     // A cart line is a product in a color, so the names have to tell colors apart.
     if (new Set(colorNames).size !== colorNames.length) return setError('Each color needs a different name.')
 
+    const variants: Variant[] = []
+    for (const [i, color] of colors.entries()) {
+      for (const size of sizes) {
+        const typed = (stock[stockKey(color.id, size)] ?? '').trim() || '0'
+        if (!/^\d{1,5}$/.test(typed)) return setError('Stock must be a whole number, 0 or more.')
+        variants.push({ color: colorNames[i], size, stock: Number(typed) })
+      }
+    }
+
     setError('')
     setIsBusy(true)
     try {
@@ -71,7 +113,8 @@ function ProductForm({ product, categories, onSaved, onCancel }: ProductFormProp
           emoji: emoji.trim(),
           colors: colors.map((color, i) => ({ name: colorNames[i], hex: color.hex })),
           isNew,
-          inStock,
+          variants,
+          isForSale,
         },
         file,
       )
@@ -136,7 +179,7 @@ function ProductForm({ product, categories, onSaved, onCancel }: ProductFormProp
       <fieldset className="product-form__group">
         <legend className="field__label">Colors</legend>
         {colors.map((color, i) => (
-          <div key={i} className="product-form__color">
+          <div key={color.id} className="product-form__color">
             <input
               type="color"
               value={color.hex}
@@ -165,10 +208,54 @@ function ProductForm({ product, categories, onSaved, onCancel }: ProductFormProp
             )}
           </div>
         ))}
-        <button type="button" className="text-button" onClick={() => setColors([...colors, { name: '', hex: '#1c1917' }])}>
+        <button type="button" className="text-button" onClick={() => setColors([...colors, { id: crypto.randomUUID(), name: '', hex: '#1c1917' }])}>
           Add a color
         </button>
       </fieldset>
+
+      <Field
+        label="Sizes, separated by commas"
+        placeholder="Leave empty for a product without sizes"
+        value={sizesInput}
+        onChange={(e) => setSizesInput(e.target.value)}
+        data-testid="product-sizes"
+      />
+
+      <div className="product-form__stock">
+        <table>
+          <caption className="field__label">Stock</caption>
+          <thead>
+            <tr>
+              <td />
+              {sizes.map((size) => (
+                <th key={size} scope="col">
+                  {size}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {colors.map((color, i) => (
+              <tr key={color.id}>
+                <th scope="row">{color.name || `Color ${i + 1}`}</th>
+                {sizes.map((size) => (
+                  <td key={size}>
+                    <input
+                      className="field__input"
+                      inputMode="numeric"
+                      placeholder="0"
+                      value={stock[stockKey(color.id, size)] ?? ''}
+                      onChange={(e) => setStock({ ...stock, [stockKey(color.id, size)]: e.target.value })}
+                      aria-label={`Stock of ${color.name || `color ${i + 1}`}, ${size}`}
+                      data-testid={`stock-${i}-${size}`}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div className="product-form__photo">
         <span className="product-form__preview">
@@ -191,7 +278,7 @@ function ProductForm({ product, categories, onSaved, onCancel }: ProductFormProp
         <input type="checkbox" checked={isNew} onChange={(e) => setIsNew(e.target.checked)} /> Show in New In
       </label>
       <label className="product-form__check">
-        <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} data-testid="product-stock" /> In stock
+        <input type="checkbox" checked={isForSale} onChange={(e) => setIsForSale(e.target.checked)} data-testid="product-for-sale" /> For sale
       </label>
 
       {error && (

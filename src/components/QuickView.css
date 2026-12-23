@@ -106,6 +106,13 @@
   text-transform: none;
 }
 
+.quick-view__stock {
+  min-height: 1.3rem;
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
 .quick-view__actions {
   display: flex;
   flex: 1;

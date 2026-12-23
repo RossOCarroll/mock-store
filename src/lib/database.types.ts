@@ -23,9 +23,13 @@ export type ProductRow = {
 
 export type ProductInsert = Omit<ProductRow, 'id' | 'created_at'>
 
+type VariantRow = { product_id: string; color: string; size: string; position: number; stock: number }
+
+export type ProductWithVariantsRow = ProductRow & { product_variants: VariantRow[] }
+
 type CartRow = { user_id: string; discount_code: string | null; note: string; updated_at: string }
 
-type CartItemRow = { user_id: string; product_id: string; color: string; quantity: number; position: number }
+type CartItemRow = { user_id: string; product_id: string; color: string; size: string; quantity: number; position: number }
 
 export type OrderRow = {
   id: string
@@ -56,6 +60,7 @@ export type OrderItemRow = {
   product_id: string | null
   product_name: string
   color: string
+  size: string
   unit_price: number
   quantity: number
 }
@@ -63,7 +68,22 @@ export type OrderItemRow = {
 export type Database = {
   public: {
     Tables: {
-      products: { Row: ProductRow; Insert: ProductInsert; Update: Partial<ProductInsert>; Relationships: [] }
+      // Written through save_product().
+      products: { Row: ProductRow; Insert: never; Update: never; Relationships: [] }
+      product_variants: {
+        Row: VariantRow
+        Insert: never
+        Update: never
+        Relationships: [
+          {
+            foreignKeyName: 'product_variants_product_id_fkey'
+            columns: ['product_id']
+            isOneToOne: false
+            referencedRelation: 'products'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       admins: { Row: { user_id: string }; Insert: never; Update: never; Relationships: [] }
       // Written through save_cart().
       carts: { Row: CartRow; Insert: never; Update: never; Relationships: [] }
@@ -100,6 +120,7 @@ export type Database = {
     }
     Views: Record<never, never>
     Functions: {
+      save_product: { Args: { p_id: string | null; p_product: ProductInsert; p_variants: Json }; Returns: string }
       save_cart: { Args: { p_items: Json; p_discount_code: string | null; p_note: string }; Returns: undefined }
       place_order: {
         Args: {

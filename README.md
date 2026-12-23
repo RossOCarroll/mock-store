@@ -15,6 +15,7 @@ npm run dev
 ## Features
 
 - Product catalog, search, quick view and a slide-out bag with discount codes
+- Sizes with stock counts; the last item can't be sold twice
 - Customer login, with bags saved to the account and merged on login
 - Checkout and order history (demo only: no payment is taken)
 - Admin page for products, photo uploads and order statuses

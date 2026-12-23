@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Order } from '../types.ts'
 import { formatPrice } from '../utils/formatPrice.ts'
+import { formatOptions } from '../utils/variants.ts'
 import './OrderCard.css'
 
 interface OrderCardProps {
@@ -30,7 +31,7 @@ function OrderCard({ order, statusControl, showCustomer = false }: OrderCardProp
         {order.items.map((item) => (
           <li key={item.id}>
             <span>
-              {item.quantity} × {item.productName} <span className="order-card__meta">({item.color})</span>
+              {item.quantity} × {item.productName} <span className="order-card__meta">({formatOptions(item.color, item.size)})</span>
             </span>
             <span>{formatPrice(item.unitPrice * item.quantity)}</span>
           </li>

@@ -8,6 +8,7 @@ import type { CartLine as CartLineData } from '../types.ts'
 import { useDialog } from '../hooks/useDialog.ts'
 import { useProducts } from '../hooks/useProducts.ts'
 import { formatPrice } from '../utils/formatPrice.ts'
+import { formatOptions } from '../utils/variants.ts'
 import { CloseIcon, PlusIcon, TrashIcon } from './Icons.tsx'
 import ProductImage from './ProductImage.tsx'
 import QuantityStepper from './QuantityStepper.tsx'
@@ -150,7 +151,7 @@ function ShippingProgress({ subtotal }: { subtotal: number }) {
 
 function CartLine({ line }: { line: CartLineData }) {
   const { setQuantity, removeItem } = useCart()
-  const { key, product, color, quantity } = line
+  const { key, product, color, size, quantity, stock } = line
 
   return (
     <li className="cart-line" data-testid={`cart-line-${key}`}>
@@ -160,7 +161,7 @@ function CartLine({ line }: { line: CartLineData }) {
 
       <div className="cart-line__info">
         <h3 className="cart-line__name">{product.name}</h3>
-        <p className="cart-line__meta">{color}</p>
+        <p className="cart-line__meta">{formatOptions(color, size)}</p>
         <p className="cart-line__unit">
           {formatPrice(product.price)}
           {isOnSale(product) && (
@@ -174,7 +175,7 @@ function CartLine({ line }: { line: CartLineData }) {
           <QuantityStepper
             value={quantity}
             onChange={(next) => setQuantity(key, next)}
-            max={MAX_QUANTITY}
+            max={Math.min(MAX_QUANTITY, stock)}
             label={`Quantity of ${product.name}`}
             testId={`cart-qty-${key}`}
           />
@@ -188,6 +189,11 @@ function CartLine({ line }: { line: CartLineData }) {
             <TrashIcon />
           </button>
         </div>
+        {quantity === stock && stock < MAX_QUANTITY && (
+          <p className="cart-line__meta" data-testid={`cart-stock-${key}`}>
+            Only {stock} left
+          </p>
+        )}
       </div>
 
       <p className="cart-line__total">{formatPrice(product.price * quantity)}</p>

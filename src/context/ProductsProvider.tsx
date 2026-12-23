@@ -35,8 +35,10 @@ function ProductsProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const refresh = useCallback(async () => {
-    setProducts(await fetchProducts())
+    const loaded = await fetchProducts()
+    setProducts(loaded)
     setStatus('ready')
+    return loaded
   }, [])
 
   const value = useMemo<ProductsContextValue>(

@@ -4,6 +4,7 @@ import { findDiscount, getDiscountAmount, normalizeCode } from '../data/discount
 import { useAuth } from '../hooks/useAuth.ts'
 import { useProducts } from '../hooks/useProducts.ts'
 import type { CartActions, CartContextValue, CartItem, CartLine, CartState } from '../types.ts'
+import { getStock } from '../utils/variants.ts'
 import { CartContext } from './cartContext.ts'
 import { cartReducer, initialCartState, MAX_NOTE_LENGTH } from './cartReducer.ts'
 
@@ -22,6 +23,8 @@ function isValidItem(item: unknown): item is CartItem {
     typeof item.key === 'string' &&
     typeof item.productId === 'string' &&
     typeof item.color === 'string' &&
+    // Missing in bags saved before there were sizes.
+    typeof item.size === 'string' &&
     Number.isInteger(item.quantity) &&
     (item.quantity as number) > 0
   )
@@ -103,7 +106,7 @@ function CartProvider({ children }: { children: ReactNode }) {
 
   const actions = useMemo<CartActions>(
     () => ({
-      addItem: (productId, color, quantity = 1) => dispatch({ type: 'add', productId, color, quantity }),
+      addItem: (productId, color, size, quantity = 1) => dispatch({ type: 'add', productId, color, size, quantity }),
       setQuantity: (key, quantity) => dispatch({ type: 'setQuantity', key, quantity }),
       removeItem: (key) => dispatch({ type: 'remove', key }),
       setNote: (value) => dispatch({ type: 'setNote', note: value }),
@@ -124,10 +127,11 @@ function CartProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo<CartContextValue>(() => {
-    // Items whose product has sold out or left the catalog are skipped.
+    // Items that have sold out or left the catalog are skipped, and quantities are limited to what's left.
     const lines = items.flatMap((item): CartLine[] => {
       const product = productsById.get(item.productId)
-      return product?.inStock ? [{ ...item, product }] : []
+      const stock = product ? getStock(product, item.color, item.size) : 0
+      return product && stock > 0 ? [{ ...item, product, stock, quantity: Math.min(item.quantity, stock) }] : []
     })
     const bagTotal = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0)
     const discountInfo = discountCode ? findDiscount(discountCode) : null

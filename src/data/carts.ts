@@ -6,7 +6,7 @@ import type { SavedCart } from '../types.ts'
 export async function fetchCart(userId: string): Promise<SavedCart> {
   const { data, error } = await getSupabase()
     .from('carts')
-    .select('discount_code, note, cart_items(product_id, color, quantity, position)')
+    .select('discount_code, note, cart_items(product_id, color, size, quantity, position)')
     .eq('user_id', userId)
     .maybeSingle()
   if (error) throw new Error(`Could not load the saved bag: ${error.message}`)
@@ -14,10 +14,11 @@ export async function fetchCart(userId: string): Promise<SavedCart> {
   return {
     items: [...data.cart_items]
       .sort((a, b) => a.position - b.position)
-      .map(({ product_id, color, quantity }) => ({
-        key: lineKey(product_id, color),
+      .map(({ product_id, color, size, quantity }) => ({
+        key: lineKey(product_id, color, size),
         productId: product_id,
         color,
+        size,
         quantity,
       })),
     discountCode: data.discount_code,
@@ -27,7 +28,7 @@ export async function fetchCart(userId: string): Promise<SavedCart> {
 
 export async function saveCart({ items, discountCode, note }: SavedCart): Promise<void> {
   const { error } = await getSupabase().rpc('save_cart', {
-    p_items: items.map(({ productId, color, quantity }) => ({ product_id: productId, color, quantity })),
+    p_items: items.map(({ productId, color, size, quantity }) => ({ product_id: productId, color, size, quantity })),
     p_discount_code: discountCode,
     p_note: note,
   })

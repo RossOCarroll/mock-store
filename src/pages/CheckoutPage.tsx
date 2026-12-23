@@ -10,6 +10,7 @@ import { useProducts } from '../hooks/useProducts.ts'
 import type { Address } from '../types.ts'
 import { formatPrice } from '../utils/formatPrice.ts'
 import { getErrorMessage } from '../utils/getErrorMessage.ts'
+import { formatOptions } from '../utils/variants.ts'
 import './CheckoutPage.css'
 
 const EMPTY_ADDRESS: Address = { fullName: '', line1: '', line2: '', city: '', region: '', postalCode: '', country: '' }
@@ -26,7 +27,7 @@ const ADDRESS_FIELDS: { name: keyof Address; label: string; autoComplete: string
 
 function CheckoutPage() {
   const { user, isLoading } = useAuth()
-  const { status, retry } = useProducts()
+  const { status, retry, refresh } = useProducts()
   const { lines, note, hasPendingItems, bagTotal, discount, subtotal, clearCart } = useCart()
   const navigate = useNavigate()
   const [address, setAddress] = useState(EMPTY_ADDRESS)
@@ -50,6 +51,8 @@ function CheckoutPage() {
       setError(getErrorMessage(cause))
       setIsBusy(false)
     }
+    // Either way stock or prices have probably changed.
+    refresh().catch((cause: unknown) => console.error(cause))
   }
 
   let content
@@ -139,7 +142,7 @@ function CheckoutPage() {
             {lines.map((line) => (
               <li key={line.key}>
                 <span>
-                  {line.quantity} × {line.product.name} ({line.color})
+                  {line.quantity} × {line.product.name} ({formatOptions(line.color, line.size)})
                 </span>
                 <span>{formatPrice(line.product.price * line.quantity)}</span>
               </li>

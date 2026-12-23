@@ -1,0 +1,35 @@
+.sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sizes__size {
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.sizes__size:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.sizes__size--active {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.sizes__size:disabled {
+  color: var(--muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+  opacity: 0.6;
+}

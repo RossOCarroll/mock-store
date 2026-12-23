@@ -14,6 +14,18 @@ function AdminProducts() {
   const [error, setError] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
+  // Load the latest stock first, since orders may have come in since the page opened.
+  const startEditing = async (product: Product) => {
+    setError('')
+    try {
+      const latest = (await refresh()).find((p) => p.id === product.id)
+      if (latest) setEditing(latest)
+      else setError(`"${product.name}" no longer exists.`)
+    } catch (cause) {
+      setError(getErrorMessage(cause))
+    }
+  }
+
   const onDelete = async (product: Product) => {
     if (!window.confirm(`Delete "${product.name}"? This can't be undone.`)) return
     setError('')
@@ -74,7 +86,12 @@ function AdminProducts() {
               <p className="admin-product__name">{product.name}</p>
               <p className="form-hint">
                 {product.category}
-                {!product.inStock && ' · Sold out'}
+                {' · '}
+                {!product.isForSale
+                  ? 'Not for sale'
+                  : product.inStock
+                    ? `${product.variants.reduce((sum, variant) => sum + variant.stock, 0)} in stock`
+                    : 'Sold out'}
               </p>
             </div>
             <ProductPrice product={product} />
@@ -82,7 +99,7 @@ function AdminProducts() {
               <button
                 type="button"
                 className="text-button"
-                onClick={() => setEditing(product)}
+                onClick={() => startEditing(product)}
                 aria-label={`Edit ${product.name}`}
                 data-testid={`admin-edit-${product.id}`}
               >

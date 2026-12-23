@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useCart } from '../hooks/useCart.ts'
 import type { Product } from '../types.ts'
+import { getStock, hasSizes, ONE_SIZE } from '../utils/variants.ts'
 import { BagIcon, EyeIcon } from './Icons.tsx'
 import ProductBadges from './ProductBadges.tsx'
 import ProductImage from './ProductImage.tsx'
@@ -14,6 +15,9 @@ function ProductCard({ product }: { product: Product }) {
   const [colorIndex, setColorIndex] = useState(0)
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)
   const { addItem } = useCart()
+  const color = colors[colorIndex].name
+  // Only a product without sizes can be added straight away. Otherwise the button opens the size choice.
+  const needsSize = hasSizes(product)
 
   // Stable so useDialog inside QuickView doesn't re-run on every render.
   const closeQuickView = useCallback(() => setIsQuickViewOpen(false), [])
@@ -34,12 +38,12 @@ function ProductCard({ product }: { product: Product }) {
           >
             <EyeIcon />
           </button>
-          {inStock && (
+          {inStock && (needsSize || getStock(product, color) > 0) && (
             <button
               type="button"
               className="round-button round-button--accent"
-              onClick={() => addItem(id, colors[colorIndex].name)}
-              aria-label={`Add ${name} in ${colors[colorIndex].name} to bag`}
+              onClick={() => (needsSize ? setIsQuickViewOpen(true) : addItem(id, color, ONE_SIZE))}
+              aria-label={needsSize ? `Choose a size of ${name}` : `Add ${name} in ${color} to bag`}
               data-testid={`add-to-bag-${id}`}
             >
               <BagIcon />

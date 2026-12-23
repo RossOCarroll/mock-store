@@ -32,6 +32,7 @@ function toOrder(row: OrderRow & { order_items: OrderItemRow[] }): Order {
       id: item.id,
       productName: item.product_name,
       color: item.color,
+      size: item.size,
       unitPrice: item.unit_price,
       quantity: item.quantity,
     })),
@@ -50,6 +51,7 @@ export async function fetchOrders(userId?: string): Promise<Order[]> {
 export async function updateOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
   // .select().single() turns an update that row-level security blocked into an error.
   const { error } = await getSupabase().from('orders').update({ status }).eq('id', orderId).select('id').single()
+  if (error?.code === 'P0001') throw new Error(error.message)
   if (error) throw new Error(`Could not update the order: ${error.message}`)
 }
 
@@ -67,7 +69,7 @@ interface NewOrder {
 export async function placeOrder(order: NewOrder): Promise<string> {
   const { address } = order
   const { data, error } = await getSupabase().rpc('place_order', {
-    p_items: order.lines.map(({ productId, color, quantity }) => ({ product_id: productId, color, quantity })),
+    p_items: order.lines.map(({ productId, color, size, quantity }) => ({ product_id: productId, color, size, quantity })),
     p_address: {
       full_name: address.fullName,
       address_line1: address.line1,
