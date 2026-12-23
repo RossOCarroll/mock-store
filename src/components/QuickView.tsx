@@ -56,42 +56,46 @@ function QuickView({ product, initialColorIndex = 0, onClose }: QuickViewProps) 
           <CloseIcon />
         </button>
 
-        <div className="quick-view__media">
-          <ProductImage product={product} alt={name} loading="eager" />
-          <ProductBadges product={product} />
-        </div>
-
-        <div className="quick-view__info">
-          <p className="quick-view__category">{category}</p>
-          <h2 id={`quick-view-title-${id}`} className="quick-view__name">
-            {name}
-          </h2>
-          <ProductPrice product={product} size="large" />
-          <p className="quick-view__description">{description}</p>
-
-          <div className="quick-view__field">
-            <p className="quick-view__label">
-              Color: <span>{colors[colorIndex].name}</span>
-            </p>
-            <Swatches colors={colors} selectedIndex={colorIndex} onSelect={setColorIndex} size="large" />
+        <div className="quick-view__body">
+          <div className="quick-view__media">
+            <ProductImage product={product} alt={name} loading="eager" />
+            <ProductBadges product={product} />
           </div>
 
-          {inStock && (
-            <div className="quick-view__field">
-              <p className="quick-view__label">Quantity</p>
-              <QuantityStepper value={quantity} onChange={setQuantity} max={MAX_QUANTITY} label={`Quantity of ${name}`} />
-            </div>
-          )}
+          <div className="quick-view__info">
+            <p className="quick-view__category">{category}</p>
+            <h2 id={`quick-view-title-${id}`} className="quick-view__name">
+              {name}
+            </h2>
+            <ProductPrice product={product} size="large" />
+            <p className="quick-view__description">{description}</p>
 
-          <button
-            type="button"
-            className="button quick-view__add"
-            onClick={addToBag}
-            disabled={!inStock}
-            data-testid="quick-view-add"
-          >
-            {inStock ? 'Add to bag' : 'Sold out'}
-          </button>
+            <div className="quick-view__field">
+              <p className="quick-view__label">
+                Color: <span>{colors[colorIndex].name}</span>
+              </p>
+              <Swatches colors={colors} selectedIndex={colorIndex} onSelect={setColorIndex} size="large" />
+            </div>
+
+            <div className="quick-view__actions">
+              {inStock && (
+                <div className="quick-view__field quick-view__quantity">
+                  <p className="quick-view__label">Quantity</p>
+                  <QuantityStepper value={quantity} onChange={setQuantity} max={MAX_QUANTITY} label={`Quantity of ${name}`} />
+                </div>
+              )}
+
+              <button
+                type="button"
+                className="button quick-view__add"
+                onClick={addToBag}
+                disabled={!inStock}
+                data-testid="quick-view-add"
+              >
+                {inStock ? 'Add to bag' : 'Sold out'}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>,

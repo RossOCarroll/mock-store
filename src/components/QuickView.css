@@ -3,6 +3,8 @@
   inset: 0;
   z-index: 60;
   display: grid;
+  /* Limits the panel to the visible screen. 100vh would include the area behind a phone's toolbars. */
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   padding: 1rem;
 }
@@ -16,15 +18,23 @@
 
 .quick-view__panel {
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   width: min(960px, 100%);
-  max-height: calc(100vh - 2rem);
-  overflow-y: auto;
+  max-height: 100%;
   background: var(--bg);
   color: var(--text);
   box-shadow: 0 24px 64px rgb(0 0 0 / 0.2);
   animation: quick-view-in 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Scrolls inside the panel, so the close button stays put. */
+.quick-view__body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .quick-view__close {
@@ -45,10 +55,12 @@
 }
 
 .quick-view__info {
+  --info-padding: clamp(1.5rem, 4vw, 3rem);
+
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding: clamp(1.5rem, 4vw, 3rem);
+  padding: var(--info-padding);
 }
 
 .quick-view__category {
@@ -94,6 +106,13 @@
   text-transform: none;
 }
 
+.quick-view__actions {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .quick-view__add {
   width: 100%;
   margin-top: auto;
@@ -113,12 +132,44 @@
 }
 
 @media (max-width: 720px) {
-  .quick-view__panel {
+  .quick-view__body {
     grid-template-columns: 1fr;
   }
 
   .quick-view__media {
     min-height: 280px;
+  }
+}
+
+/* Small screens: quantity and "Add to bag" share a bar that stays at the bottom while the rest scrolls. */
+@media (max-width: 720px), (max-height: 600px) {
+  .quick-view__actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    margin: auto calc(-1 * var(--info-padding)) calc(-1 * var(--info-padding));
+    padding: 0.75rem var(--info-padding);
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .quick-view__quantity .quick-view__label {
+    display: none;
+  }
+
+  .quick-view__quantity .quantity {
+    min-width: 6.5rem;
+  }
+
+  .quick-view__add {
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
   }
 }
 
