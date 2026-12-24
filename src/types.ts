@@ -97,10 +97,10 @@ export interface ShippingRate {
 }
 
 export interface MenuCategory {
+  /** Its place in the URL: /shop/{slug}. */
+  slug: string
   label: string
-  /** The product whose photo represents the category. */
-  thumb?: Product
-  count: number
+  products: Product[]
   highlight?: boolean
 }
 
@@ -212,7 +212,8 @@ export interface AuthContextValue {
   signOut: () => Promise<void>
 }
 
-export type OrderStatus = 'placed' | 'shipped' | 'delivered' | 'cancelled'
+/** 'pending' is waiting for payment. */
+export type OrderStatus = 'pending' | 'placed' | 'shipped' | 'delivered' | 'cancelled'
 
 export interface Address {
   fullName: string

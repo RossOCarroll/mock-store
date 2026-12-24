@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { getMenuCategories } from '../data/navigation.ts'
 import { useCart } from '../hooks/useCart.ts'
+import { useProducts } from '../hooks/useProducts.ts'
 import { AccountIcon, BagIcon, MenuIcon, SearchIcon } from './Icons.tsx'
 import MenuDrawer from './MenuDrawer.tsx'
 import './Header.css'
 
-const PRIMARY_LINKS = ['Shop', 'About', 'Journal']
-const CATEGORY_LINKS = ['New In', 'Dresses', 'Tops', 'Bottoms', 'Outerwear', 'Shoes', 'Accessories', 'Sale']
+const PRIMARY_LINKS = [
+  { label: 'Shop', to: '/shop' },
+  // Placeholders.
+  { label: 'About', to: '/#shop' },
+  { label: 'Journal', to: '/#shop' },
+]
 
 // Matches --announcement-height in index.css: once the announcement bar has scrolled
 // away, the header switches from transparent (over the hero) to solid and fixed.
@@ -16,6 +22,7 @@ function Header() {
   const [isSolid, setIsSolid] = useState(() => window.scrollY > SOLID_AFTER_PX)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const { count, openCart } = useCart()
+  const { products } = useProducts()
   // Only the homepage has a hero for the header to lie over.
   const isOverHero = useLocation().pathname === '/'
 
@@ -43,8 +50,8 @@ function Header() {
             <MenuIcon />
           </button>
           <nav className="header__primary" aria-label="Primary">
-            {PRIMARY_LINKS.map((label) => (
-              <Link key={label} to="/#shop" className="header__link">
+            {PRIMARY_LINKS.map(({ label, to }) => (
+              <Link key={label} to={to} className="header__link">
                 {label}
               </Link>
             ))}
@@ -80,8 +87,8 @@ function Header() {
       </div>
 
       <nav className="header__categories" aria-label="Categories">
-        {CATEGORY_LINKS.map((label) => (
-          <Link key={label} to="/#shop" className="header__link">
+        {getMenuCategories(products).map(({ slug, label }) => (
+          <Link key={slug} to={`/shop/${slug}`} className="header__link">
             {label}
           </Link>
         ))}

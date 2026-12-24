@@ -1,0 +1,79 @@
+.shop-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--border);
+}
+
+.shop-filters__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.shop-filters__chip {
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.shop-filters__chip:hover {
+  border-color: var(--text);
+}
+
+.shop-filters__chip--active {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.shop-filters__check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.shop-filters__check input {
+  accent-color: var(--accent);
+}
+
+.shop-filters__sort {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.shop-filters__count {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 2rem;
+  margin: 1rem 0 1.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.shop-filters__all {
+  margin: 3rem 0 0;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .shop-filters__sort {
+    margin-left: 0;
+  }
+}

@@ -11,6 +11,8 @@ import AdminPage from './pages/AdminPage.tsx'
 import CheckoutPage from './pages/CheckoutPage.tsx'
 import HomePage from './pages/HomePage.tsx'
 import NotFoundPage from './pages/NotFoundPage.tsx'
+import ProductPage from './pages/ProductPage.tsx'
+import ShopPage from './pages/ShopPage.tsx'
 
 function App() {
   return (
@@ -22,6 +24,8 @@ function App() {
             <Header />
             <Routes>
               <Route path="/" element={<HomePage />} />
+              <Route path="/shop/:category?" element={<ShopPage />} />
+              <Route path="/products/:id" element={<ProductPage />} />
               <Route path="/account" element={<AccountPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/admin" element={<AdminPage />} />

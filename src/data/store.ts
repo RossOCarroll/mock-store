@@ -1,5 +1,5 @@
 // Store-wide settings. Money values are in cents, like product prices.
-// place_order() in supabase/migrations/ has the same shipping prices, so change both together.
+// create_order() in supabase/migrations/ has the same shipping prices, so change both together.
 import type { ShippingRate } from '../types.ts'
 
 export const FREE_SHIPPING_THRESHOLD = 15000

@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { Link } from 'react-router'
 import { useCart } from '../hooks/useCart.ts'
 import type { Product } from '../types.ts'
 import { getStock, hasSizes, ONE_SIZE } from '../utils/variants.ts'
@@ -25,7 +26,10 @@ function ProductCard({ product }: { product: Product }) {
   return (
     <article className="product-card" data-testid={`product-card-${id}`}>
       <div className="product-card__media">
-        <ProductImage product={product} alt={name} />
+        {/* The name below links to the same page, so this one is skipped by keyboards and screen readers. */}
+        <Link to={`/products/${id}`} tabIndex={-1} aria-hidden="true">
+          <ProductImage product={product} alt={name} />
+        </Link>
         <ProductBadges product={product} />
 
         <div className="product-card__actions">
@@ -53,7 +57,11 @@ function ProductCard({ product }: { product: Product }) {
       </div>
 
       <div className="product-card__info">
-        <h3 className="product-card__name">{name}</h3>
+        <h3 className="product-card__name">
+          <Link to={`/products/${id}`} data-testid={`product-link-${id}`}>
+            {name}
+          </Link>
+        </h3>
         <ProductPrice product={product} />
       </div>
 

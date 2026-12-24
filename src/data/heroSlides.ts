@@ -13,8 +13,8 @@ export const heroSlides: HeroSlide[] = [
     align: 'center',
     title: 'The Summer Edit',
     text: 'Easy linens and soft silhouettes for long golden days',
-    primary: { label: 'Shop new in', href: '#shop' },
-    secondary: { label: 'Shop all', href: '#shop' },
+    primary: { label: 'Shop new in', href: '/shop/new-in' },
+    secondary: { label: 'Shop all', href: '/shop' },
   },
   {
     id: 'dress-edit',
@@ -24,7 +24,7 @@ export const heroSlides: HeroSlide[] = [
     align: 'right',
     title: 'Made to Move',
     text: 'Dresses cut for wind, sun and everything in between',
-    primary: { label: 'Shop dresses', href: '#shop' },
-    secondary: { label: 'Latest offers', href: '#shop' },
+    primary: { label: 'Shop dresses', href: '/shop/dresses' },
+    secondary: { label: 'Latest offers', href: '/shop/sale' },
   },
 ]

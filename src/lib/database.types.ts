@@ -51,6 +51,7 @@ export type OrderRow = {
   shipping_method: string
   shipping_amount: number
   total: number
+  paid_at: string | null
   created_at: string
 }
 
@@ -101,7 +102,7 @@ export type Database = {
           },
         ]
       }
-      // Created through place_order(); only the status can be changed, by admins.
+      // Created by the checkout Edge Function; only the status can be changed, by admins.
       orders: { Row: OrderRow; Insert: never; Update: { status: OrderStatus }; Relationships: [] }
       order_items: {
         Row: OrderItemRow
@@ -122,17 +123,6 @@ export type Database = {
     Functions: {
       save_product: { Args: { p_id: string | null; p_product: ProductInsert; p_variants: Json }; Returns: string }
       save_cart: { Args: { p_items: Json; p_discount_code: string | null; p_note: string }; Returns: undefined }
-      place_order: {
-        Args: {
-          p_items: Json
-          p_address: Json
-          p_shipping_method: string
-          p_discount_code: string | null
-          p_note: string
-          p_expected_total: number
-        }
-        Returns: string
-      }
     }
   }
 }

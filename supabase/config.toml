@@ -1,0 +1,9 @@
+project_id = "ihqydnhjagoaktwpwuzn"
+
+# The gateway's own login check is off for both functions, because each does its own:
+# checkout looks up the customer from their token, and stripe-webhook checks Stripe's signature.
+[functions.checkout]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false

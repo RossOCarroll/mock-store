@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { STATUS_LABELS } from '../data/orders.ts'
 import type { Order } from '../types.ts'
 import { formatPrice } from '../utils/formatPrice.ts'
 import { formatOptions } from '../utils/variants.ts'
@@ -24,7 +25,7 @@ function OrderCard({ order, statusControl, showCustomer = false }: OrderCardProp
             {showCustomer && ` · ${order.email}`}
           </p>
         </div>
-        {statusControl ?? <span className="order-card__status">{order.status}</span>}
+        {statusControl ?? <span className="order-card__status">{STATUS_LABELS[order.status]}</span>}
       </header>
 
       <ul className="order-card__items">

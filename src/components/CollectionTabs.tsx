@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useProducts } from '../hooks/useProducts.ts'
 import type { Collection, Product } from '../types.ts'
+import CatalogStatus from './CatalogStatus.tsx'
 import ProductGrid from './ProductGrid.tsx'
 import './CollectionTabs.css'
 
@@ -13,7 +14,7 @@ interface CollectionTabsProps {
 }
 
 function CollectionTabs({ collections }: CollectionTabsProps) {
-  const { products, status, retry } = useProducts()
+  const { products, status } = useProducts()
   const [activeId, setActiveId] = useState(collections[0].id)
   const active = collections.find((c) => c.id === activeId) ?? collections[0]
 
@@ -38,19 +39,7 @@ function CollectionTabs({ collections }: CollectionTabsProps) {
       </div>
 
       <div id="collection-panel" role="tabpanel" aria-labelledby={`tab-${activeId}`}>
-        {status === 'loading' && (
-          <p className="tabs__status" role="status" data-testid="products-loading">
-            Loading products…
-          </p>
-        )}
-        {status === 'error' && (
-          <div className="tabs__status" role="alert" data-testid="products-error">
-            <p>We couldn't load our products. Please try again.</p>
-            <button type="button" className="button" onClick={retry} data-testid="products-retry">
-              Try again
-            </button>
-          </div>
-        )}
+        <CatalogStatus />
         {/* Keyed by tab so "Load more" resets when switching tabs. */}
         {status === 'ready' && <PagedProducts key={activeId} products={active.select(products)} />}
       </div>

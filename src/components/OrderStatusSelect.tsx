@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ORDER_STATUSES, updateOrderStatus } from '../data/orders.ts'
+import { getStatusOptions, STATUS_LABELS, updateOrderStatus } from '../data/orders.ts'
 import { useProducts } from '../hooks/useProducts.ts'
 import type { Order, OrderStatus } from '../types.ts'
 import { getErrorMessage } from '../utils/getErrorMessage.ts'
@@ -12,7 +12,9 @@ function OrderStatusSelect({ order }: { order: Order }) {
   const [error, setError] = useState('')
 
   const onChange = async (next: OrderStatus) => {
-    if (next === 'cancelled' && !window.confirm(`Cancel order #${order.number}? Its items go back in stock. This can't be undone.`)) return
+    const refundNote = status === 'pending' ? '' : ' To refund the payment, use the Stripe dashboard.'
+    const question = `Cancel order #${order.number}? Its items go back in stock.${refundNote} This can't be undone.`
+    if (next === 'cancelled' && !window.confirm(question)) return
     setError('')
     setIsBusy(true)
     try {
@@ -37,9 +39,9 @@ function OrderStatusSelect({ order }: { order: Order }) {
         onChange={(event) => onChange(event.target.value as OrderStatus)}
         data-testid={`order-status-${order.number}`}
       >
-        {ORDER_STATUSES.map((option) => (
+        {getStatusOptions(status).map((option) => (
           <option key={option} value={option}>
-            {option[0].toUpperCase() + option.slice(1)}
+            {STATUS_LABELS[option]}
           </option>
         ))}
       </select>

@@ -118,17 +118,17 @@ function MenuDrawer({ isOpen, onClose }: MenuDrawerProps) {
               <>
                 <ul className="menu-categories">
                   {menuCategories.map((category) => (
-                    <li key={category.label}>
+                    <li key={category.slug}>
                       <Link
-                        to="/#shop"
+                        to={`/shop/${category.slug}`}
                         className={`menu-category${category.highlight ? ' menu-category--highlight' : ''}`}
                         onClick={onClose}
                       >
                         <span className="menu-category__thumb" aria-hidden="true">
-                          {category.thumb && <ProductImage product={category.thumb} />}
+                          {category.products[0] && <ProductImage product={category.products[0]} />}
                         </span>
                         <span className="menu-category__label">{category.label}</span>
-                        <span className="menu-category__count">{category.count}</span>
+                        <span className="menu-category__count">{category.products.length}</span>
                         <ChevronRightIcon size={22} />
                       </Link>
                     </li>

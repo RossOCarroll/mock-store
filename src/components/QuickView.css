@@ -58,71 +58,7 @@
   --info-padding: clamp(1.5rem, 4vw, 3rem);
 
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
   padding: var(--info-padding);
-}
-
-.quick-view__category {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.quick-view__name {
-  margin: 0;
-  padding-right: 3rem;
-  font-family: var(--font-serif);
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  font-weight: 400;
-  line-height: 1.05;
-}
-
-.quick-view__description {
-  margin: 0.5rem 0;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.quick-view__field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.quick-view__label {
-  margin: 0;
-  font-size: 0.8rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.quick-view__label span {
-  color: var(--muted);
-  font-weight: 400;
-  text-transform: none;
-}
-
-.quick-view__stock {
-  min-height: 1.3rem;
-  margin: 0;
-  color: var(--accent);
-  font-size: 0.85rem;
-}
-
-.quick-view__actions {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.quick-view__add {
-  width: 100%;
-  margin-top: auto;
 }
 
 @keyframes quick-view-fade {
@@ -150,7 +86,7 @@
 
 /* Small screens: quantity and "Add to bag" share a bar that stays at the bottom while the rest scrolls. */
 @media (max-width: 720px), (max-height: 600px) {
-  .quick-view__actions {
+  .quick-view .purchase__actions {
     position: sticky;
     bottom: 0;
     z-index: 1;
@@ -163,15 +99,15 @@
     background: var(--bg);
   }
 
-  .quick-view__quantity .quick-view__label {
+  .quick-view .purchase__quantity .purchase__label {
     display: none;
   }
 
-  .quick-view__quantity .quantity {
+  .quick-view .purchase__quantity .quantity {
     min-width: 6.5rem;
   }
 
-  .quick-view__add {
+  .quick-view .purchase__add {
     flex: 1;
     min-width: 0;
     margin-top: 0;
@@ -185,4 +121,9 @@
   .quick-view__panel {
     animation: none;
   }
+}
+
+/* Keeps the name clear of the close button. */
+.quick-view .purchase__name {
+  padding-right: 3rem;
 }

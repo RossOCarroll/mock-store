@@ -1,0 +1,16 @@
+/* Reserves about a row of cards, so the page doesn't jump much when products arrive. */
+.catalog-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  min-height: 24rem;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.catalog-status p {
+  margin: 0;
+}

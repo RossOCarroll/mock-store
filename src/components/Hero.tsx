@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import type { HeroSlide } from '../types.ts'
 import { publicUrl } from '../utils/publicUrl.ts'
 import { ArrowLeftIcon, ArrowRightIcon } from './Icons.tsx'
@@ -41,12 +42,12 @@ function Hero({ slides }: { slides: HeroSlide[] }) {
           <h1 className="hero__title">{slide.title}</h1>
           <p className="hero__text">{slide.text}</p>
           <div className="hero__actions">
-            <a href={slide.primary.href} className="button button--light" data-testid="hero-cta-primary">
+            <Link to={slide.primary.href} className="button button--light" data-testid="hero-cta-primary">
               {slide.primary.label}
-            </a>
-            <a href={slide.secondary.href} className="button button--ghost-light" data-testid="hero-cta-secondary">
+            </Link>
+            <Link to={slide.secondary.href} className="button button--ghost-light" data-testid="hero-cta-secondary">
               {slide.secondary.label}
-            </a>
+            </Link>
           </div>
         </div>
 

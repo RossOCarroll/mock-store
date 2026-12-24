@@ -14,10 +14,11 @@ npm run dev
 
 ## Features
 
+- Category pages with filters and sorting, and a page for every product
 - Product catalog, search, quick view and a slide-out bag with discount codes
 - Sizes with stock counts; the last item can't be sold twice
 - Customer login, with bags saved to the account and merged on login
-- Checkout and order history (demo only: no payment is taken)
+- Stripe checkout in test mode, confirmed by a signed webhook, and order history
 - Admin page for products, photo uploads and order statuses
 - Row-level security throughout, and order totals calculated in the database
 
@@ -29,7 +30,11 @@ npm run dev
    ```sql
    insert into public.admins select id from auth.users where email = 'you@example.com';
    ```
-4. Optional: `npm run images:upload` moves the starter product photos to Supabase storage.
+4. Set up payments: in Stripe's test mode, copy the secret key and add a webhook endpoint at
+   `https://<project-ref>.supabase.co/functions/v1/stripe-webhook` for the events `checkout.session.completed` and
+   `checkout.session.expired`. Save both as Edge Function secrets in Supabase, `STRIPE_SECRET_KEY` and
+   `STRIPE_WEBHOOK_SECRET`, then run `npx supabase login` and `npm run functions:deploy`.
+5. Optional: `npm run images:upload` moves the starter product photos to Supabase storage.
 
 ## Scripts
 

@@ -150,7 +150,7 @@ function ShippingProgress({ subtotal }: { subtotal: number }) {
 }
 
 function CartLine({ line }: { line: CartLineData }) {
-  const { setQuantity, removeItem } = useCart()
+  const { setQuantity, removeItem, closeCart } = useCart()
   const { key, product, color, size, quantity, stock } = line
 
   return (
@@ -160,7 +160,11 @@ function CartLine({ line }: { line: CartLineData }) {
       </div>
 
       <div className="cart-line__info">
-        <h3 className="cart-line__name">{product.name}</h3>
+        <h3 className="cart-line__name">
+          <Link to={`/products/${product.id}`} onClick={closeCart}>
+            {product.name}
+          </Link>
+        </h3>
         <p className="cart-line__meta">{formatOptions(color, size)}</p>
         <p className="cart-line__unit">
           {formatPrice(product.price)}

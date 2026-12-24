@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc -b",
+    "functions:deploy": "npx supabase functions deploy --use-api --project-ref ihqydnhjagoaktwpwuzn",
     "images:upload": "node --env-file=.env.local scripts/upload-product-images.mjs"
   },
   "dependencies": {

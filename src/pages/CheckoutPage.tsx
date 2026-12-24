@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import AuthForm from '../components/AuthForm.tsx'
 import Field from '../components/Field.tsx'
-import { placeOrder } from '../data/orders.ts'
+import { releaseCheckout, startCheckout } from '../data/orders.ts'
+import { clearPendingCheckout, readPendingCheckout, savePendingCheckout } from '../data/pendingCheckout.ts'
 import { getShippingPrice, SHIPPING_RATES } from '../data/store.ts'
 import { useAuth } from '../hooks/useAuth.ts'
 import { useCart } from '../hooks/useCart.ts'
@@ -28,12 +29,52 @@ const ADDRESS_FIELDS: { name: keyof Address; label: string; autoComplete: string
 function CheckoutPage() {
   const { user, isLoading } = useAuth()
   const { status, retry, refresh } = useProducts()
-  const { lines, note, hasPendingItems, bagTotal, discount, subtotal, clearCart } = useCart()
+  const { lines, note, hasPendingItems, bagTotal, discount, subtotal } = useCart()
   const navigate = useNavigate()
-  const [address, setAddress] = useState(EMPTY_ADDRESS)
-  const [shippingMethod, setShippingMethod] = useState(SHIPPING_RATES[0].id)
+  // Filled in when coming back from Stripe without having paid.
+  const [address, setAddress] = useState(() => readPendingCheckout()?.address ?? EMPTY_ADDRESS)
+  const [shippingMethod, setShippingMethod] = useState(() => readPendingCheckout()?.shippingMethod ?? SHIPPING_RATES[0].id)
   const [error, setError] = useState('')
   const [isBusy, setIsBusy] = useState(false)
+  const [isReleasing, setIsReleasing] = useState(() => readPendingCheckout() !== null)
+  const userId = user?.id
+
+  // Back from Stripe, by its back link or the browser's back button: free the stock the unpaid order holds,
+  // or this customer could see their own items as sold out.
+  useEffect(() => {
+    if (!userId) return
+    let isStale = false
+
+    const release = async () => {
+      if (!readPendingCheckout()) return
+      try {
+        const paidOrderId = await releaseCheckout()
+        clearPendingCheckout()
+        if (paidOrderId) {
+          if (!isStale) await navigate(`/account?order=${paidOrderId}`, { replace: true })
+          return
+        }
+        await refresh()
+      } catch (cause) {
+        // Starting a new payment releases the old order too, and otherwise it expires.
+        console.error(cause)
+      }
+      if (isStale) return
+      setIsReleasing(false)
+      setIsBusy(false)
+    }
+    release()
+
+    // The back button can bring this page back exactly as it was left, without running it again.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) release()
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => {
+      isStale = true
+      window.removeEventListener('pageshow', onPageShow)
+    }
+  }, [userId, navigate, refresh])
 
   const shipping = getShippingPrice(shippingMethod, subtotal)
   const total = subtotal + shipping
@@ -43,16 +84,23 @@ function CheckoutPage() {
     setError('')
     setIsBusy(true)
     try {
-      await placeOrder({ lines, address, shippingMethod, discountCode: discount?.code ?? null, note, expectedTotal: total })
-      // Leave first, so this page doesn't flash "your bag is empty".
-      await navigate('/account', { state: { hasJustOrdered: true } })
-      clearCart()
+      const url = await startCheckout({
+        lines,
+        address,
+        shippingMethod,
+        discountCode: discount?.code ?? null,
+        note,
+        expectedTotal: total,
+      })
+      savePendingCheckout({ address, shippingMethod })
+      // The bag is kept until the payment is confirmed (see PaymentResult).
+      window.location.assign(url)
     } catch (cause) {
       setError(getErrorMessage(cause))
       setIsBusy(false)
+      // Stock or prices have probably changed.
+      refresh().catch((reason: unknown) => console.error(reason))
     }
-    // Either way stock or prices have probably changed.
-    refresh().catch((cause: unknown) => console.error(cause))
   }
 
   let content
@@ -65,7 +113,7 @@ function CheckoutPage() {
         </button>
       </div>
     )
-  } else if (isLoading || hasPendingItems) {
+  } else if (isLoading || hasPendingItems || (user && isReleasing)) {
     content = <p role="status">Loading…</p>
   } else if (lines.length === 0) {
     content = (
@@ -119,14 +167,14 @@ function CheckoutPage() {
               })}
             </fieldset>
 
-            <p className="form-hint">This is a demo store. You won't be charged and nothing will be shipped.</p>
+            <p className="form-hint">This is a demo store, so nothing is charged or shipped. On the next page, pay with the test card 4242 4242 4242 4242, any future date and any CVC. Don't enter a real card.</p>
             {error && (
               <p className="form-error" role="alert" data-testid="checkout-error">
                 {error}
               </p>
             )}
             <button type="submit" className="button" disabled={isBusy} data-testid="place-order">
-              Place order
+              {isBusy ? 'Opening payment…' : 'Continue to payment'}
             </button>
           </form>
         ) : (

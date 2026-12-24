@@ -1,18 +1,16 @@
 import type { MenuCategory, Product } from '../types.ts'
+import { slugify } from '../utils/slugify.ts'
 import { isOnSale } from './products.ts'
 
-// Menu drawer categories. `thumb` is the product whose photo represents the category.
+// The categories in the menu and header, each with its own page at /shop/{slug}.
+// They come from the products, so a new category appears as soon as a product uses it.
 export function getMenuCategories(products: Product[]): MenuCategory[] {
-  const catalogCategories = [...new Set(products.map((p) => p.category))]
+  const names = [...new Set(products.map((p) => p.category))]
 
   return [
-    { label: 'New In', thumb: products.find((p) => p.isNew), count: products.filter((p) => p.isNew).length },
-    ...catalogCategories.map((category) => ({
-      label: category,
-      thumb: products.find((p) => p.category === category),
-      count: products.filter((p) => p.category === category).length,
-    })),
-    { label: 'Sale', thumb: products.find(isOnSale), count: products.filter(isOnSale).length, highlight: true },
+    { slug: 'new-in', label: 'New In', products: products.filter((p) => p.isNew) },
+    ...names.map((name) => ({ slug: slugify(name), label: name, products: products.filter((p) => p.category === name) })),
+    { slug: 'sale', label: 'Sale', products: products.filter(isOnSale), highlight: true },
   ]
 }
 

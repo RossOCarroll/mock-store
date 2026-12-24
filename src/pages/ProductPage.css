@@ -1,0 +1,34 @@
+.product-page__trail {
+  margin-bottom: 1.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.product-page__trail a {
+  color: inherit;
+}
+
+.product-page__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 5vw, 5rem);
+}
+
+.product-page__media {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--surface-alt);
+  font-size: clamp(6rem, 14vw, 10rem);
+}
+
+.product-page__related {
+  margin-top: clamp(3rem, 8vw, 6rem);
+}
+
+@media (max-width: 720px) {
+  .product-page__main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
