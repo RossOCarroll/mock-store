@@ -15,7 +15,8 @@ Deno.serve(async (req) => {
     // The signature proves that the request comes from Stripe. It covers the exact text of the body.
     event = await stripe.webhooks.constructEventAsync(await req.text(), signature, secret, undefined, cryptoProvider)
   } catch (error) {
-    console.error(error)
+    // Only the message: Stripe's error object also holds the whole request, with the customer's details.
+    console.error('Refused a webhook:', error instanceof Error ? error.message : 'unknown error')
     return new Response('Could not verify the request', { status: 400 })
   }
 
